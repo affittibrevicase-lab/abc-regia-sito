@@ -1,0 +1,7 @@
+# Anteprima su Netlify (il sito definitivo andrà su Hetzner + Coolify).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
