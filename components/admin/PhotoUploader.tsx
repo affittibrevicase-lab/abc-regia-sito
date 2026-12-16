@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/client";
 import { addUploadedPhotos } from "@/app/(admin)/admin/actions";
 
 /** Uploads photos to the public bucket "sito-foto", resizing them in the browser to max 2000 px. */
-export function PhotoUploader({ listingId, slug, demo }: { listingId: string; slug: string; demo: boolean }) {
+export function PhotoUploader({ listingId, slug, demo, url, anonKey }: { listingId: string; slug: string; demo: boolean; url: string; anonKey: string }) {
   const [busy, setBusy] = useState<string | null>(null);
 
   async function resize(file: File): Promise<Blob> {
@@ -19,7 +19,7 @@ export function PhotoUploader({ listingId, slug, demo }: { listingId: string; sl
 
   async function onFiles(files: FileList | null) {
     if (!files?.length || demo) return;
-    const supabase = createClient();
+    const supabase = createClient(url, anonKey);
     const done: { url: string; path: string }[] = [];
     let i = 0;
     for (const file of Array.from(files)) {

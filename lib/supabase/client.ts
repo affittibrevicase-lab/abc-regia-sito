@@ -1,6 +1,10 @@
 "use client";
 import { createBrowserClient } from "@supabase/ssr";
 
-export function createClient() {
-  return createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+/**
+ * Browser client. URL and key come from the server at request time (props), so a wrong value baked
+ * into an old build can never break the login.
+ */
+export function createClient(url: string, anonKey: string) {
+  return createBrowserClient(url, anonKey);
 }
