@@ -30,6 +30,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <Link key={href} href={href} className="rounded-full px-3 py-1.5 hover:bg-soft">{label}</Link>
               ))}
               <Link href="/it" className="rounded-full px-3 py-1.5 text-brand hover:bg-soft" target="_blank">Vedi sito ↗</Link>
+              <form method="post" action="/api/admin/logout"><button className="rounded-full px-3 py-1.5 text-muted hover:bg-soft">Esci</button></form>
             </nav>
           </div>
         </header>

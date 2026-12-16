@@ -4,7 +4,7 @@ import { adminListing } from "@/lib/admin-data";
 import { ListingForm } from "@/components/admin/ListingForm";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
 import { eur } from "@/lib/pricing";
-import { SUPABASE_ANON_KEY, SUPABASE_URL, hasSupabase } from "@/lib/supabase/env";
+import { hasSupabase } from "@/lib/supabase/env";
 import { SITE_URL } from "@/lib/site";
 import { addPhotoUrlsForm, addSeasonPrice, deletePhoto, deleteSeasonPrice, movePhoto } from "../../actions";
 
@@ -27,7 +27,7 @@ export default async function EditHouse({ params }: PageProps<"/admin/case/[id]"
       <section className="card space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">Foto ({l.photos.length})</h2>
-          <PhotoUploader listingId={l.id} slug={l.slug} demo={demo} url={SUPABASE_URL} anonKey={SUPABASE_ANON_KEY} />
+          <PhotoUploader listingId={l.id} slug={l.slug} demo={demo} />
         </div>
         <p className="text-sm text-muted">La prima foto è la copertina. Le foto pronte sono in F:\ABC CASE\_sito_foto\{l.slug}.</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">

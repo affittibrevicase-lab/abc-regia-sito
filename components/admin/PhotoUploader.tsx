@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { addUploadedPhotos } from "@/app/(admin)/admin/actions";
+import { useRouter } from "next/navigation";
 
-/** Uploads photos to the public bucket "sito-foto", resizing them in the browser to max 2000 px. */
-export function PhotoUploader({ listingId, slug, demo, url, anonKey }: { listingId: string; slug: string; demo: boolean; url: string; anonKey: string }) {
+/** Resizes photos in the browser (max 2000 px, JPEG) and uploads them one by one. */
+export function PhotoUploader({ listingId, slug, demo }: { listingId: string; slug: string; demo: boolean }) {
   const [busy, setBusy] = useState<string | null>(null);
+  const router = useRouter();
 
   async function resize(file: File): Promise<Blob> {
     const bmp = await createImageBitmap(file);
@@ -19,24 +19,24 @@ export function PhotoUploader({ listingId, slug, demo, url, anonKey }: { listing
 
   async function onFiles(files: FileList | null) {
     if (!files?.length || demo) return;
-    const supabase = createClient(url, anonKey);
-    const done: { url: string; path: string }[] = [];
-    let i = 0;
-    for (const file of Array.from(files)) {
-      i++;
-      setBusy(`${i}/${files.length}`);
+    const list = Array.from(files);
+    const failed: string[] = [];
+    for (let i = 0; i < list.length; i++) {
+      setBusy(`${i + 1}/${list.length}`);
       try {
-        const blob = await resize(file);
-        const path = `${slug}/${Date.now()}-${i}.jpg`;
-        const { error } = await supabase.storage.from("sito-foto").upload(path, blob, { contentType: "image/jpeg" });
-        if (error) throw error;
-        done.push({ url: supabase.storage.from("sito-foto").getPublicUrl(path).data.publicUrl, path });
-      } catch (e) {
-        alert(`${file.name}: ${e instanceof Error ? e.message : e}`);
+        const fd = new FormData();
+        fd.set("listing_id", listingId);
+        fd.set("slug", slug);
+        fd.set("file", await resize(list[i]), "foto.jpg");
+        const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
+        if (!(await res.json().catch(() => null))?.ok) failed.push(list[i].name);
+      } catch {
+        failed.push(list[i].name);
       }
     }
-    await addUploadedPhotos(listingId, done);
     setBusy(null);
+    if (failed.length) alert(`Non caricate: ${failed.join(", ")}`);
+    router.refresh();
   }
 
   return (

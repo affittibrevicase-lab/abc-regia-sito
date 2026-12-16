@@ -233,19 +233,4 @@ export async function syncNow() {
   done(["/admin/calendario", "/admin/case"]);
 }
 
-export async function signOut() {
-  const c = await requireAdmin();
-  if (c) await c.auth.signOut();
-  redirect("/admin/login");
-}
 
-export async function addUploadedPhotos(listingId: string, items: { url: string; path: string }[]) {
-  const c = await db();
-  const { count } = await c.from("sito_photos").select("id", { count: "exact", head: true }).eq("listing_id", listingId);
-  const rows = items.map((it, i) => ({ listing_id: listingId, url: it.url, storage_path: it.path, sort_order: (count ?? 0) + i }));
-  if (rows.length) {
-    const { error } = await c.from("sito_photos").insert(rows);
-    if (error) throw new Error(error.message);
-  }
-  done([`/admin/case/${listingId}`]);
-}
