@@ -132,7 +132,7 @@ export const SEED_LISTINGS: Listing[] = [
     slug: "lemon-paradise",
     name: "Lemon Paradise",
     comune: "Savona",
-    address: null,
+    address: "Via Maggeni 5, 17100 Savona (SV)",
     sqm: 75,
     bedrooms: 2,
     bathrooms: 1,
