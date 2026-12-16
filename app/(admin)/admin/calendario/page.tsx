@@ -2,18 +2,21 @@ import Link from "next/link";
 import { adminBlocks, adminListings, type Block } from "@/lib/admin-data";
 import { addDays, todayRome } from "@/lib/dates";
 import { addBlock, deleteBlock, syncNow } from "../actions";
+import { CalendarGrid } from "@/components/admin/CalendarGrid";
+import { hasSupabase } from "@/lib/supabase/env";
+import { syncIfStale } from "@/lib/ical-sync";
 
 const COLORS: Record<string, string> = { booking: "bg-g-blue", diretta: "bg-g-green", manuale: "bg-muted", ical: "bg-g-yellow" };
 const LABEL: Record<string, string> = { booking: "Booking", diretta: "Diretta", manuale: "Bloccato", ical: "iCal" };
 
 export default async function CalendarPage({ searchParams }: PageProps<"/admin/calendario">) {
   const sp = await searchParams;
+  if (hasSupabase()) await syncIfStale(15);
   const listings = await adminListings();
   const start = typeof sp.da === "string" && /^\d{4}-\d{2}-\d{2}$/.test(sp.da) ? sp.da : todayRome();
   const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
   const blocks: Record<string, Block[]> = {};
   await Promise.all(listings.map(async (l) => (blocks[l.id] = await adminBlocks(l.id))));
-  const at = (id: string, d: string) => blocks[id]?.find((b) => b.start_date <= d && d < b.end_date);
   const upcoming = listings.flatMap((l) => (blocks[l.id] ?? []).filter((b) => b.end_date >= todayRome()).map((b) => ({ ...b, name: l.name })))
     .sort((a, b) => a.start_date.localeCompare(b.start_date));
 
@@ -28,31 +31,23 @@ export default async function CalendarPage({ searchParams }: PageProps<"/admin/c
       <div className="flex gap-3 text-xs">
         {Object.entries(LABEL).map(([k, v]) => <span key={k} className="flex items-center gap-1"><span className={`h-3 w-3 rounded ${COLORS[k]}`} />{v}</span>)}
       </div>
-      <div className="card overflow-x-auto p-2">
-        <table className="text-xs">
-          <thead>
-            <tr>
-              <th className="sticky left-0 bg-white" />
-              {days.map((d) => (
-                <th key={d} className={`w-7 min-w-7 font-normal ${[0, 6].includes(new Date(d).getUTCDay()) ? "text-g-red" : "text-muted"}`}>
-                  {d.slice(8)}
-                  {d.endsWith("-01") || d === start ? <div className="text-[10px]">{d.slice(5, 7)}</div> : null}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {listings.map((l) => (
-              <tr key={l.id}>
-                <td className="sticky left-0 bg-white pr-2 font-medium whitespace-nowrap">{l.name}</td>
-                {days.map((d) => {
-                  const b = at(l.id, d);
-                  return <td key={d} title={b ? `${LABEL[b.source]} ${b.guest_name ?? ""}` : ""} className={`h-7 border border-white ${b ? COLORS[b.source] : "bg-soft"}`} />;
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <CalendarGrid listings={listings.map((l) => ({ id: l.id, name: l.name }))} days={days} blocks={Object.values(blocks).flat()} demo={!hasSupabase()} />
+
+      <div className="card divide-y divide-line text-sm">
+        <p className="p-3 font-medium">Collegamento con Booking (iCal)</p>
+        {listings.map((l) => (
+          <div key={l.id} className="flex flex-wrap items-center gap-2 p-3">
+            <b className="min-w-40">{l.name}</b>
+            {!l.ical_import_url ? (
+              <span className="text-muted">non collegato · <Link className="text-brand" href={`/admin/case/${l.id}#ical`}>collega</Link></span>
+            ) : l.ical_last_error ? (
+              <span className="text-g-red">errore: {l.ical_last_error}</span>
+            ) : (
+              <span className="text-g-green">✓ letto {l.ical_last_sync ? new Date(l.ical_last_sync).toLocaleString("it-IT", { timeZone: "Europe/Rome", dateStyle: "short", timeStyle: "short" }) : "—"}</span>
+            )}
+          </div>
+        ))}
+        <p className="p-3 text-xs text-muted">Le prenotazioni di Booking si aggiornano da sole ogni 15 minuti circa (quando qualcuno apre il sito o questa pagina) e con il pulsante qui sopra.</p>
       </div>
 
       <form action={async (f: FormData) => { "use server"; await addBlock(String(f.get("listing_id")), f); }} className="card grid gap-2 p-4 sm:grid-cols-7">

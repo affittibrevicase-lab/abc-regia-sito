@@ -35,3 +35,32 @@ export async function syncAllIcal() {
   }
   return report;
 }
+
+let running: Promise<unknown> | null = null;
+
+/**
+ * Automatic sync without a cron: re-reads the Booking calendars when the last read is older than `maxAgeMin`.
+ * Called when a guest opens an apartment, sends a request, or the admin opens the calendar.
+ * Never throws (a broken feed must not break the page).
+ */
+export async function syncIfStale(maxAgeMin = 15): Promise<boolean> {
+  try {
+    const db = serviceClient();
+    const { data } = await db.from("sito_listings").select("ical_last_sync").not("ical_import_url", "is", null);
+    const limit = Date.now() - maxAgeMin * 60_000;
+    const stale = (data ?? []).some((l) => !l.ical_last_sync || new Date(l.ical_last_sync).getTime() < limit);
+    if (!stale) return false;
+    running ??= syncAllIcal().finally(() => (running = null));
+    await running;
+    try {
+      const { revalidatePath } = await import("next/cache");
+      revalidatePath("/", "layout");
+    } catch {
+      /* outside a request: nothing to refresh */
+    }
+    return true;
+  } catch (e) {
+    console.error("ical auto-sync", e);
+    return false;
+  }
+}

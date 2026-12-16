@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { getBusy, getListing, getSettings } from "@/lib/data";
+import { syncIfStale } from "@/lib/ical-sync";
+import { hasSupabase } from "@/lib/supabase/env";
 import { computeQuote, eur } from "@/lib/pricing";
 import { findPromo } from "@/lib/server-data";
-import { hasSupabase } from "@/lib/supabase/env";
 import { serviceClient } from "@/lib/supabase/admin";
 import { sendEmail, sendTelegram } from "@/lib/notify";
 import { isValidDay, todayRome } from "@/lib/dates";
@@ -43,6 +44,8 @@ export async function POST(req: Request) {
     }
     const listing = await getListing(b.listing_slug);
     if (!listing) return Response.json({ ok: false, error: "listing" }, { status: 404 });
+    // Fresh Booking dates before checking availability (max ~20 s, only if older than 10 min).
+    if (hasSupabase()) await syncIfStale(10);
     const [settings, busy, promo] = await Promise.all([getSettings(), getBusy(listing.id), findPromo(b.promo_code)]);
     const r = computeQuote(listing, settings, busy, { checkin: b.checkin, checkout: b.checkout, adults: b.adults, children: b.children }, promo);
     if (!r.ok) return Response.json({ ok: false, error: r.error }, { status: 409 });

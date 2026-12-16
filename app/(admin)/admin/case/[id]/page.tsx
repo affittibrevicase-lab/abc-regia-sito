@@ -77,7 +77,7 @@ export default async function EditHouse({ params }: PageProps<"/admin/case/[id]"
         </form>
       </section>
 
-      <section className="card space-y-2 p-5 text-sm">
+      <section id="ical" className="card space-y-2 p-5 text-sm">
         <h2 className="text-lg font-semibold">Sincronizzazione con Booking</h2>
         <p>
           <b>1. Booking → sito:</b> incolla sopra il link iCal esportato da Booking. Il sito lo legge ogni 15 minuti.

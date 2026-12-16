@@ -10,6 +10,9 @@ import { ListingCard, minPrice } from "@/components/site/ListingCard";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/site";
 import { alternates } from "@/lib/seo";
+import { after } from "next/server";
+import { syncIfStale } from "@/lib/ical-sync";
+import { hasSupabase } from "@/lib/supabase/env";
 
 export async function generateStaticParams() {
   const listings = await getListings();
@@ -34,6 +37,8 @@ export default async function ListingPage({ params, searchParams }: PageProps<"/
   if (!isLang(lang)) notFound();
   const listing = await getListing(slug);
   if (!listing) notFound();
+  // Keep Booking dates fresh: re-read the calendars in the background if older than 15 min.
+  if (hasSupabase()) after(() => syncIfStale(15));
   const d = t(lang);
   const sp = await searchParams;
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
