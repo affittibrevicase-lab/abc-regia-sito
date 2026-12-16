@@ -126,6 +126,27 @@ export const SEED_LISTINGS: Listing[] = [
     sort_order: 3,
     photos: photos("principe", 20),
   },
+  {
+    ...base,
+    id: "seed-lemon-paradise",
+    slug: "lemon-paradise",
+    name: "Lemon Paradise",
+    comune: "Savona",
+    address: null,
+    sqm: null,
+    bedrooms: 2,
+    bathrooms: 1,
+    max_guests: 4,
+    sea_distance_m: null,
+    cin: "IT009056C26T4LCVLH",
+    citra: "009056-LT-1107",
+    title: {"it": "Lemon Paradise: casa sulla collina di Savona con veranda vista mare e giardino di limoni", "en": "Lemon Paradise: hillside home above Savona with sea-view veranda and lemon garden", "ru": "Lemon Paradise: дом на холме над Савоной, веранда с видом на море и лимонный сад"},
+    summary: {"it": "Due camere, grande veranda coperta con vista su Savona e sul mare, giardino con limoni. Silenzio e verde a pochi minuti dalla città.", "en": "Two bedrooms, a large covered veranda overlooking Savona and the sea, a garden with lemon trees. Green and quiet, minutes from town.", "ru": "Две спальни, большая крытая веранда с видом на Савону и море, сад с лимонами. Тишина и зелень в нескольких минутах от города."},
+    description: {"it": "Lemon Paradise è un appartamento in una villetta sulla collina di Savona, circondato da ulivi e alberi di limone. Il cuore della casa è la grande veranda coperta: colazione e cena all'aperto con vista sulla città e sul mare.\n\nDentro: soggiorno luminoso con grande divano angolare e Smart TV, zona pranzo, cucina attrezzata con forno, piano cottura a gas, frigorifero grande e macchina del caffè. Camera matrimoniale con porta-finestra, seconda camera con due letti singoli, bagno con bidet. Riscaldamento per i mesi freschi.\n\nFuori: giardino con prato, limoni e rose, spazio relax con sdraio. Ideale per famiglie e per chi cerca tranquillità, con il mare e il centro di Savona a pochi minuti d'auto.", "en": "Lemon Paradise is a flat in a small villa on the hills of Savona, surrounded by olive and lemon trees. The heart of the home is the large covered veranda: breakfast and dinner outdoors with a view over the town and the sea.\n\nInside: bright living room with a large corner sofa and Smart TV, dining area, equipped kitchen with oven, gas hob, large fridge and coffee machine. Double bedroom with French window, second bedroom with two single beds, bathroom with bidet. Heating for the cooler months.\n\nOutside: lawn garden with lemon trees and roses, a relaxing corner with sun loungers. Perfect for families and anyone looking for peace and quiet, with the sea and Savona centre a few minutes away by car.", "ru": "Lemon Paradise — квартира в небольшой вилле на холме над Савоной, среди оливковых и лимонных деревьев. Главное в доме — большая крытая веранда: завтраки и ужины на воздухе с видом на город и море.\n\nВнутри: светлая гостиная с большим угловым диваном и Smart TV, обеденная зона, оборудованная кухня с духовкой, газовой плитой, большим холодильником и кофемашиной. Спальня с двуспальной кроватью и выходом наружу, вторая спальня с двумя односпальными кроватями, ванная с биде. Отопление для прохладных месяцев.\n\nСнаружи: сад с газоном, лимонами и розами, уголок для отдыха с шезлонгами. Идеально для семей и тех, кто ищет тишину; до моря и центра Савоны несколько минут на машине."},
+    amenities: ["wifi", "kitchen", "tv", "heating", "parking", "garden", "terrace", "sea_view", "coffee", "family"],
+    sort_order: 4,
+    photos: [],
+  },
   // Drafts: data still to fill in the admin panel (photos are on Irina's PC: F:\ABC CASE\_sito_foto).
   ...(
     [
@@ -134,7 +155,6 @@ export const SEED_LISTINGS: Listing[] = [
       ["gumbo", "Gumbo", "Albisola Superiore", "IT009004C2RUWV55QV", "009004-LT-0549"],
       ["il-tiglio", "Il Tiglio", "Savona", "IT009056C2DMGGAFNT", "009056-LT-1157"],
       ["casa-mara", "Casa Mara", "Savona", "IT009056C2ONKWG89P", "009056-LT-0581"],
-      ["lemon-paradise", "Lemon Paradise", "Savona", "IT009056C26T4LCVLH", "009056-LT-1107"],
       ["emily", "Emily", "Savona", "IT009056C23L8XYQPO", "009056-LT-0844"],
       ["belvedere-del-galetto", "Belvedere del Galetto", "Savona", null, null],
     ] as const
