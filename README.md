@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ABC Regia · сайт прямых броней
 
-## Getting Started
+Публичный сайт (IT / EN / RU) + админка `/admin`. Next.js 16, Supabase (тот же проект, что и портал управления), без онлайн-оплаты: гость отправляет заявку, Ирина перезванивает.
 
-First, run the development server:
+## Что есть
+- **Сайт:** главная с поиском по датам, каталог с фильтром и проверкой свободных дат, страница квартиры (галерея, видео, удобства, карта, CIN/CITRA, календарь, расчёт цены, сравнение с Booking, промокод, заявка), страницы «Альбисола» и «Савона», «Долгая аренда (октябрь–апрель)», «Владельцам» (калькулятор дохода + форма → лиды портала), контакты + FAQ, privacy.
+- **Для Google и ИИ:** schema.org (VacationRental, LodgingBusiness, FAQPage), sitemap.xml с hreflang, robots.txt, `/llms.txt`.
+- **Админка `/admin`** (вход кодом из почты, только роль admin): заявки и их статусы (подтверждённая заявка сама закрывает даты), источники «как нас нашли», календарь всех квартир (Booking / прямые / блоки), квартиры: тексты на 3 языках, цены, уборка, мин. ночи, сезонные цены, фото (загрузка с уменьшением до 2000 px), iCal; промокоды; настройки (контакты, WhatsApp, % скидки vs Booking, туристический налог по коммунам).
+- **Booking ↔ сайт по iCal:** `/api/cron/ical?key=CRON_SECRET` каждые 15 минут читает календарь Booking; `/api/ical/<токен>` отдаёт Booking наши занятые даты.
+- Без Supabase сайт работает на демо-данных (`lib/seed.ts`), админка — только просмотр.
 
+## Запуск
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # заполнить
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## База
+В Supabase SQL Editor, после `0001_init.sql` портала:
+1. `supabase/migrations/0100_sito.sql`
+2. `supabase/seed.sql` (квартиры, тексты, CIN, фото с domusrent.ru, промокоды BENTORNATO −12%, AMICO −5%)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Сервер (Hetzner CX23 + Coolify)
+1. Hetzner → новый сервер CX23 (Ubuntu 24.04), установить Coolify (`curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash`).
+2. В Coolify: New Resource → GitHub repo → Nixpacks, порт 3000, переменные из `.env.example`, домен `abcregia.it`.
+3. Scheduled task в Coolify каждые 15 минут: `curl -s "https://abcregia.it/api/cron/ical?key=$CRON_SECRET"`.
+4. Cloudflare: DNS домена → IP сервера.

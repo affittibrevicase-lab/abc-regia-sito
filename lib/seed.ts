@@ -1,0 +1,175 @@
+// Demo data used when Supabase is not configured (preview), and source of supabase/seed.sql.
+import type { Listing, SiteSettings } from "./types";
+
+const photos = (prefix: string, n: number) =>
+  Array.from({ length: n }, (_, i) => ({
+    url: `https://domusrent.ru/wp-content/uploads/2026/11/${prefix}-${String(i + 1).padStart(2, "0")}.jpg`,
+    sort_order: i,
+  }));
+
+const base = {
+  published: true,
+  lat: null,
+  lng: null,
+  base_price_cents: 10000,
+  cleaning_fee_cents: 8000,
+  min_nights: 2,
+  checkin_time: "15:00",
+  checkout_time: "10:00",
+  video_url: null,
+  booking_url: null,
+  season_prices: [],
+  house_rules: {
+    it: "Non si fuma all'interno. Niente feste. Silenzio dalle 22 alle 8.",
+    en: "No smoking indoors. No parties. Quiet hours 10 pm – 8 am.",
+    ru: "Курить в квартире нельзя. Без вечеринок. Тишина с 22 до 8.",
+  },
+};
+
+export const SEED_LISTINGS: Listing[] = [
+  {
+    ...base,
+    id: "seed-casa-balbi",
+    slug: "casa-balbi-al-mare",
+    name: "Casa Balbi al Mare",
+    comune: "Albisola Superiore",
+    address: "Via Balbi, 17011 Albisola Superiore (SV)",
+    sqm: 55,
+    bedrooms: 1,
+    bathrooms: 1,
+    max_guests: 4,
+    sea_distance_m: 20,
+    cin: "IT009004C2F766TFNX",
+    citra: "009004-LT-0548",
+    title: {
+      it: "Casa Balbi al Mare: bilocale a 20 m dalla spiaggia",
+      en: "Casa Balbi al Mare: one-bedroom flat 20 m from the beach",
+      ru: "Casa Balbi al Mare: двухкомнатная квартира в 20 м от пляжа",
+    },
+    summary: {
+      it: "In una villa storica sul lungomare, con giardino, terrazza vista mare e posto auto.",
+      en: "In a historic seafront villa, with garden, sea-view terrace and parking space.",
+      ru: "В исторической вилле на набережной: сад, терраса с видом на море и парковка.",
+    },
+    description: {
+      it: "Bilocale di circa 55 m² in una villa storica sulla passeggiata a mare di Albisola Superiore. Soggiorno con cucina attrezzata e divano letto matrimoniale, camera con due letti singoli unibili, bagno con doccia. Fuori: tavolo nel cortile, giardino condominiale e terrazza comune con vista mare. Zona tranquilla e senza traffico, bar e ristoranti a pochi passi. Culla su richiesta.",
+      en: "About 55 m² in a historic villa on the Albisola Superiore seafront promenade. Living room with equipped kitchen and double sofa bed, bedroom with two single beds that can be joined, bathroom with shower. Outside: courtyard table, shared garden and a shared sea-view terrace. Quiet, car-free area with bars and restaurants a short walk away. Cot on request.",
+      ru: "Около 55 м² в исторической вилле на набережной Альбисолы Суперьоре. Гостиная с оборудованной кухней и двуспальным диваном, спальня с двумя кроватями, которые можно сдвинуть, ванная с душем. Снаружи: стол во дворе, общий сад и общая терраса с видом на море. Тихо и без машин, бары и рестораны в двух шагах. Детская кроватка по запросу.",
+    },
+    amenities: ["wifi", "kitchen", "washer", "tv", "parking", "garden", "terrace", "sea_view", "crib"],
+    sort_order: 1,
+    photos: photos("casabalbi", 13),
+  },
+  {
+    ...base,
+    id: "seed-villa-cattaneo",
+    slug: "villa-cattaneo",
+    name: "Villa Cattaneo",
+    comune: "Albisola Superiore",
+    address: "Via Balbi 13, 17011 Albisola Superiore (SV)",
+    sqm: 100,
+    bedrooms: 3,
+    bathrooms: 1,
+    max_guests: 8,
+    sea_distance_m: 20,
+    cin: null,
+    citra: null,
+    title: {
+      it: "Villa Cattaneo: piano nobile vista mare per 8 persone",
+      en: "Villa Cattaneo: sea-view piano nobile for 8 guests",
+      ru: "Villa Cattaneo: апартаменты с видом на море для 8 гостей",
+    },
+    summary: {
+      it: "Oltre 100 m² in una villa storica a 20 m dal mare, con mobili d'epoca e parcheggio in giardino.",
+      en: "Over 100 m² in a historic villa 20 m from the sea, with period furniture and garden parking.",
+      ru: "Более 100 м² в исторической вилле в 20 м от моря, старинная мебель, парковка в саду.",
+    },
+    description: {
+      it: "Al secondo piano (piano nobile) di Villa Cattaneo, luogo storico e affascinante sul mare di Albisola Superiore. Tre camere (Girasole, Ortensia, Camelia) per 8 persone, ampio salone con vista mare diretta, angolo cottura, bagno con vasca. Mobili d'epoca, specchi antichi e cementine originali. Parcheggio nel giardino condominiale e terrazza comune. Ideale per famiglie.",
+      en: "On the second floor (piano nobile) of Villa Cattaneo, a charming historic villa on the Albisola Superiore seafront. Three bedrooms (Girasole, Ortensia, Camelia) sleeping 8, a large living room with direct sea view, kitchenette and a bathroom with tub. Period furniture, antique mirrors and original cement tiles. Parking in the shared garden and a shared terrace. Great for families.",
+      ru: "Второй этаж (piano nobile) Виллы Каттанео, исторической виллы на набережной Альбисолы Суперьоре. Три спальни (Girasole, Ortensia, Camelia) на 8 человек, большой салон с прямым видом на море, кухонный уголок, ванная с ванной. Старинная мебель, зеркала и оригинальная цементная плитка. Парковка в саду и общая терраса. Отлично для семей.",
+    },
+    amenities: ["wifi", "kitchen", "tv", "parking", "terrace", "sea_view", "heating", "family"],
+    sort_order: 2,
+    photos: photos("villacattaneo", 23),
+  },
+  {
+    ...base,
+    id: "seed-il-principe",
+    slug: "il-principe",
+    name: "Il Principe",
+    comune: "Savona",
+    address: "Via Machiavelli 1, 17100 Savona",
+    sqm: null,
+    bedrooms: 2,
+    bathrooms: 1,
+    max_guests: 6,
+    sea_distance_m: 500,
+    cin: null,
+    citra: null,
+    title: {
+      it: "Il Principe: trilocale rinnovato a Savona, 6 posti",
+      en: "Il Principe: renovated two-bedroom flat in Savona, sleeps 6",
+      ru: "Il Principe: обновлённая трёхкомнатная квартира в Савоне на 6 гостей",
+    },
+    summary: {
+      it: "Primo piano con ascensore, 500 m dal mare e 300 m dalla stazione. Parquet in rovere e veranda.",
+      en: "First floor with lift, 500 m from the sea and 300 m from the station. Oak parquet and veranda.",
+      ru: "Первый этаж с лифтом, 500 м до моря и 300 м до вокзала. Дубовый паркет и веранда.",
+    },
+    description: {
+      it: "Ampio trilocale completamente ristrutturato nel quartiere Santa Rita, zona tranquilla e servita. Salone con divano letto, due camere matrimoniali, cucina con tavolo da pranzo, veranda, zona lavanderia e bagno. Finiture moderne, parquet in rovere, luci d'atmosfera, aria condizionata in camera, lavatrice nuova. Il treno non si sente dall'interno. Centro a 600 m.",
+      en: "Spacious, fully renovated flat in the quiet Santa Rita area. Living room with sofa bed, two double bedrooms, kitchen with dining table, veranda, laundry area and bathroom. Modern finishes, oak parquet, mood lighting, air conditioning in a bedroom and a new washing machine. Train noise is not heard inside. Centre 600 m.",
+      ru: "Просторная полностью отремонтированная квартира в тихом районе Санта-Рита. Салон с диваном-кроватью, две спальни с двуспальными кроватями, кухня с обеденным столом, веранда, прачечная и ванная. Современная отделка, дубовый паркет, кондиционер в спальне, новая стиральная машина. Поездов внутри не слышно. До центра 600 м.",
+    },
+    amenities: ["wifi", "kitchen", "washer", "tv", "ac", "elevator", "balcony", "coffee"],
+    sort_order: 3,
+    photos: photos("principe", 20),
+  },
+  // Drafts: data still to fill in the admin panel (photos are on Irina's PC: F:\ABC CASE\_sito_foto).
+  ...(
+    [
+      ["nido-del-golf", "Nido del Golf", "Albisola Superiore", "IT009004C2F6UUJM59", "009004-LT-0542"],
+      ["ellera", "Ellera", "Albisola Superiore", "IT009004C249UDCMQU", "009004-LT-0365"],
+      ["gumbo", "Gumbo", "Albisola Superiore", "IT009004C2RUWV55QV", "009004-LT-0549"],
+      ["il-tiglio", "Il Tiglio", "Savona", "IT009056C2DMGGAFNT", "009056-LT-1157"],
+      ["casa-mara", "Casa Mara", "Savona", "IT009056C2ONKWG89P", "009056-LT-0581"],
+      ["lemon-paradise", "Lemon Paradise", "Savona", "IT009056C26T4LCVLH", "009056-LT-1107"],
+      ["emily", "Emily", "Savona", "IT009056C23L8XYQPO", "009056-LT-0844"],
+      ["belvedere-del-galetto", "Belvedere del Galetto", "Savona", null, null],
+    ] as const
+  ).map(
+    ([slug, name, comune, cin, citra], i): Listing => ({
+      ...base,
+      published: false,
+      id: `seed-${slug}`,
+      slug,
+      name,
+      comune,
+      address: null,
+      sqm: null,
+      bedrooms: null,
+      bathrooms: null,
+      max_guests: slug === "il-tiglio" ? 5 : 4,
+      sea_distance_m: null,
+      cin,
+      citra,
+      title: { it: name, en: name, ru: name },
+      summary: {},
+      description: {},
+      amenities: ["wifi", "kitchen"],
+      sort_order: 10 + i,
+      photos: [],
+    }),
+  ),
+];
+
+export const SEED_SETTINGS: SiteSettings = {
+  contact_email: "info@abcregia.it",
+  whatsapp: null,
+  phone: null,
+  direct_discount_bps: 1000,
+  tourist_tax: {},
+  company_name: "ABC Regia",
+  company_vat: null,
+};
