@@ -156,7 +156,6 @@ export const SEED_LISTINGS: Listing[] = [
       ["il-tiglio", "Il Tiglio", "Savona", "IT009056C2DMGGAFNT", "009056-LT-1157"],
       ["casa-mara", "Casa Mara", "Savona", "IT009056C2ONKWG89P", "009056-LT-0581"],
       ["emily", "Emily", "Savona", "IT009056C23L8XYQPO", "009056-LT-0844"],
-      ["belvedere-del-galetto", "Belvedere del Galetto", "Savona", null, null],
     ] as const
   ).map(
     ([slug, name, comune, cin, citra], i): Listing => ({

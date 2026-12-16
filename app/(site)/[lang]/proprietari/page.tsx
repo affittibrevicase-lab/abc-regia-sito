@@ -4,6 +4,9 @@ import { isLang, t } from "@/lib/i18n";
 import { OwnerCalculator } from "@/components/site/OwnerCalculator";
 import { alternates } from "@/lib/seo";
 
+// Re-read apartments from the database at most every 5 minutes.
+export const revalidate = 300;
+
 export async function generateMetadata({ params }: PageProps<"/[lang]/proprietari">): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};

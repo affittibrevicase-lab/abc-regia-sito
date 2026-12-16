@@ -6,6 +6,9 @@ import { ListingCard } from "@/components/site/ListingCard";
 import { SearchBar } from "@/components/site/SearchBar";
 import { alternates } from "@/lib/seo";
 
+// Re-read apartments from the database at most every 5 minutes.
+export const revalidate = 300;
+
 export function generateStaticParams() {
   return LANGS.flatMap((lang) => Object.keys(PLACES).map((place) => ({ lang, place })));
 }

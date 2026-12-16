@@ -9,6 +9,9 @@ import { SITE_URL } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { alternates } from "@/lib/seo";
 
+// Re-read apartments from the database at most every 5 minutes.
+export const revalidate = 300;
+
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   return { alternates: alternates(lang, "") };

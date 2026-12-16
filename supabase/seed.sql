@@ -96,9 +96,5 @@ INSERT INTO public.sito_listings (slug,published,name,comune,address,sqm,bedroom
 VALUES ('emily',false,'Emily','Savona',NULL,NULL,NULL,NULL,4,NULL,'IT009056C23L8XYQPO','009056-LT-0844','{"it":"Emily","en":"Emily","ru":"Emily"}'::jsonb,'{}'::jsonb,'{}'::jsonb,'{"it":"Non si fuma all''interno. Niente feste. Silenzio dalle 22 alle 8.","en":"No smoking indoors. No parties. Quiet hours 10 pm – 8 am.","ru":"Курить в квартире нельзя. Без вечеринок. Тишина с 22 до 8."}'::jsonb,ARRAY['wifi','kitchen']::text[],10000,8000,2,15,
   (SELECT h.id FROM public.houses h WHERE lower(h.name) = lower('Emily') LIMIT 1))
 ON CONFLICT (slug) DO NOTHING;
-INSERT INTO public.sito_listings (slug,published,name,comune,address,sqm,bedrooms,bathrooms,max_guests,sea_distance_m,cin,citra,title,summary,description,house_rules,amenities,base_price_cents,cleaning_fee_cents,min_nights,sort_order,house_id)
-VALUES ('belvedere-del-galetto',false,'Belvedere del Galetto','Savona',NULL,NULL,NULL,NULL,4,NULL,NULL,NULL,'{"it":"Belvedere del Galetto","en":"Belvedere del Galetto","ru":"Belvedere del Galetto"}'::jsonb,'{}'::jsonb,'{}'::jsonb,'{"it":"Non si fuma all''interno. Niente feste. Silenzio dalle 22 alle 8.","en":"No smoking indoors. No parties. Quiet hours 10 pm – 8 am.","ru":"Курить в квартире нельзя. Без вечеринок. Тишина с 22 до 8."}'::jsonb,ARRAY['wifi','kitchen']::text[],10000,8000,2,16,
-  (SELECT h.id FROM public.houses h WHERE lower(h.name) = lower('Belvedere del Galetto') LIMIT 1))
-ON CONFLICT (slug) DO NOTHING;
 INSERT INTO public.sito_promo_codes (code,description,discount_bps) VALUES ('BENTORNATO','Ospite che ritorna',1200),('AMICO','Consigliato da un amico',500) ON CONFLICT DO NOTHING;
 COMMIT;
