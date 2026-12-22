@@ -7,6 +7,7 @@ import { isValidDay, todayRome } from "@/lib/dates";
 import { Gallery } from "@/components/site/Gallery";
 import { BookBar } from "@/components/site/BookBar";
 import { copy } from "@/lib/copy";
+import { bedroomsLabel, guestsLabel, seaLabel } from "@/lib/facts";
 import { eur } from "@/lib/pricing";
 import { BookingWidget } from "@/components/site/BookingWidget";
 import { ListingCard, minPrice } from "@/components/site/ListingCard";
@@ -97,10 +98,10 @@ export default async function ListingPage({ params, searchParams }: PageProps<"/
       </nav>
       <h1 className="text-2xl font-bold sm:text-3xl">{tx(listing.title, lang) || listing.name}</h1>
       <div className="mt-2 flex flex-wrap gap-1.5 text-sm text-muted">
-        <span className="chip">👥 {listing.max_guests} {d.guests}</span>
-        {listing.bedrooms != null && <span className="chip">🛏 {listing.bedrooms} {d.bedrooms}</span>}
-        {listing.sqm != null && <span className="chip">📐 {listing.sqm} m²</span>}
-        {listing.sea_distance_m != null && <span className="chip">🌊 {listing.sea_distance_m} m {d.sea}</span>}
+        {seaLabel(listing, lang) && <span className="chip">{seaLabel(listing, lang)}</span>}
+        <span className="chip">{guestsLabel(listing, lang)}</span>
+        {listing.bedrooms != null && <span className="chip">{bedroomsLabel(listing, lang)}</span>}
+        {listing.sqm != null && <span className="chip">{listing.sqm} m²</span>}
       </div>
 
       {friend && <p className="mt-4 bg-sun p-4 font-semibold break-words">{c.c_welcome.replace("{n}", friend)}</p>}

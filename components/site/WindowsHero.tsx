@@ -3,13 +3,16 @@ import Link from "next/link";
 import { useState } from "react";
 import type { Copy } from "@/lib/copy";
 import type { Season } from "@/lib/season";
+import { SeaView } from "./SeaView";
 
 export type HeroHome = {
   slug: string;
   name: string;
   comune: string;
   summary: string;
-  facts: string[];
+  sea: string | null;
+  guests: string;
+  rooms: string | null;
   price: string;
   view: string;
   url: string | null;
@@ -25,78 +28,89 @@ export function WindowsHero({ lang, c, homes, season: initial, search }: { lang:
   const home = homes[selected];
 
   return (
-    <section className={`facade ${long ? "facade-evening" : ""}`}>
-      <div className="mx-auto max-w-7xl px-4 pt-8 pb-14">
-        <div role="group" aria-label={c.tabs_label} className="flex w-full bg-cream p-1 sm:inline-flex sm:w-auto">
-          {(["breve", "lungo"] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={season === s}
-              onClick={() => setSeason(s)}
-              className={`min-h-11 flex-auto px-3 text-[15px] leading-tight sm:px-5 ${season === s ? "bg-sea font-semibold text-white" : "text-ink"}`}
-            >
-              {s === "breve" ? c.tab_short : c.tab_long}
-            </button>
-          ))}
-        </div>
-
-        <div className="facade-grid mt-7">
-          <div className="facade-title">
-            <h1 className="text-5xl leading-[0.95] text-balance sm:text-7xl lg:text-[64px]">{long ? c.long_title : c.short_title}</h1>
+    <section className={`scene ${long ? "scene-dusk" : ""}`}>
+      <div className="mx-auto max-w-7xl px-4">
+        <div className="scene-grid">
+          <div className="shore pt-8 lg:pt-12">
+            <SeaView />
+            <div role="group" aria-label={c.tabs_label} className="flex w-full bg-cream p-1 sm:inline-flex sm:w-auto">
+              {(["breve", "lungo"] as const).map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={season === s}
+                  onClick={() => setSeason(s)}
+                  className={`min-h-11 flex-auto px-3 text-[15px] leading-tight sm:px-5 ${season === s ? "bg-night font-semibold text-white" : "text-ink"}`}
+                >
+                  {s === "breve" ? c.tab_short : c.tab_long}
+                </button>
+              ))}
+            </div>
+            <h1 className="mt-7 text-5xl leading-none text-balance sm:text-6xl">{long ? c.long_title : c.short_title}</h1>
             <p className="mt-4 max-w-md text-[17px]">{long ? c.long_sub : c.short_sub}</p>
           </div>
 
-          <div className="windows">
-            {homes.map((h, i) => {
-              const open = closed.includes(i) ? "" : "open";
-              return (
-                <button
-                  key={h.slug}
-                  type="button"
-                  className="window"
-                  aria-pressed={selected === i}
-                  aria-label={`${c.open_window}: ${h.name}, ${h.view}`}
-                  onClick={() => {
-                    setSelected(i);
-                    setClosed((x) => x.filter((k) => k !== i));
-                  }}
-                >
-                  <span className="pane">
-                    {h.url && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={h.url} alt="" style={{ objectPosition: h.position }} />
-                    )}
-                  </span>
-                  <span className={`shutter left ${open}`} />
-                  <span className={`shutter right ${open}`} />
-                  <span className="flowers" />
-                  <span className={`caption ${selected === i ? "font-bold" : ""}`}>{h.view}</span>
-                </button>
-              );
-            })}
+          <div className="house">
+            <div className="windows">
+              {homes.map((h, i) => {
+                const open = closed.includes(i) ? "" : "open";
+                return (
+                  <button
+                    key={h.slug}
+                    type="button"
+                    className="window"
+                    aria-pressed={selected === i}
+                    aria-label={`${c.open_window}: ${[h.name, h.view, h.sea, h.guests].filter(Boolean).join(", ")}`}
+                    onClick={() => {
+                      setSelected(i);
+                      setClosed((x) => x.filter((k) => k !== i));
+                    }}
+                  >
+                    <span className="frame">
+                      <span className="pane">
+                        {h.url && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={h.url} alt="" style={{ objectPosition: h.position }} />
+                        )}
+                      </span>
+                      <span className={`shutter left ${open}`} />
+                      <span className={`shutter right ${open}`} />
+                      <span className="flowers" />
+                    </span>
+                    <span className="caption">
+                      <b>{h.view}</b>
+                      <span className="facts">
+                        {h.sea && <span>{h.sea}</span>}
+                        <span>{h.guests}</span>
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {home && (
-            <div className="facade-card bg-cream p-5 text-ink" aria-live="polite">
+            <div className="scene-card mt-8 bg-cream p-6 text-ink lg:mt-0" aria-live="polite">
               <p className="text-[15px]">{home.comune}</p>
-              <h2 className="mt-0.5 text-4xl leading-tight">{home.name}</h2>
+              <h2 className="mt-0.5 text-3xl leading-tight">{home.name}</h2>
               {home.summary && <p className="mt-2">{home.summary}</p>}
               <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-semibold">
-                {home.facts.map((f) => (
-                  <span key={f}>{f}</span>
-                ))}
+                {[home.sea, home.guests, home.rooms].map((f) => f && <span key={f}>{f}</span>)}
               </p>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <strong className="text-xl">{long ? c.month_price : home.price}</strong>
+                <strong className="text-lg">{long ? c.month_price : home.price}</strong>
                 <Link href={long ? `/${lang}/affitti-lunghi?casa=${home.slug}` : `/${lang}/appartamenti/${home.slug}`} className="btn min-h-12 bg-sun text-ink hover:bg-[#ffd14f]">
-                  {long ? c.ask_price : c.check_dates}
+                  {long ? c.book_winter : c.check_dates}
                 </Link>
               </div>
             </div>
           )}
         </div>
-        {!long && <div className="mt-8 text-ink">{search}</div>}
+        <div className="pt-8 pb-16">
+          {!long && <div className="text-ink">{search}</div>}
+          {!long && <Link href={`/${lang}/affitti-lunghi`} className="mt-5 inline-block font-semibold underline underline-offset-4">{c.winter_early}</Link>}
+        </div>
       </div>
     </section>
   );
