@@ -4,11 +4,13 @@ import { getListings, getSettings } from "@/lib/data";
 import { FAQ, PLACES, isLang, t, tx } from "@/lib/i18n";
 import { WindowsHero } from "@/components/site/WindowsHero";
 import { ListingCard, minPrice } from "@/components/site/ListingCard";
-import { copy } from "@/lib/copy";
+import { getClub } from "@/lib/club";
+import { clubCopy, copy } from "@/lib/copy";
 import { bedroomsLabel, guestsLabel, seaLabel } from "@/lib/facts";
 import { todayRome } from "@/lib/dates";
 import { eur } from "@/lib/pricing";
 import { defaultSeason } from "@/lib/season";
+import { isWinterHome } from "@/lib/site-config";
 import { windowView } from "@/lib/window-views";
 import { SearchBar } from "@/components/site/SearchBar";
 import { JsonLd } from "@/components/JsonLd";
@@ -28,10 +30,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const d = t(lang);
-  const [listings, settings] = await Promise.all([getListings(), getSettings()]);
-  const c = copy(lang);
-  const homes = listings.slice(0, 6).map((l) => {
-    const v = windowView(l);
+  const [listings, settings, club] = await Promise.all([getListings(), getSettings(), getClub()]);
+  const { site } = settings;
+  const c = club ? clubCopy(lang, club) : copy(lang);
+  const homes = listings.map((l) => {
+    const v = windowView(l, site);
+    const month = site.homes[l.id]?.month_price_cents;
     return {
       slug: l.slug,
       name: l.name,
@@ -43,7 +47,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       price: `${d.from_night} ${eur(minPrice(l), lang)} / ${d.per_night}`,
       view: tx(v.label, lang),
       url: v.url,
-      position: v.position,
+      x: v.x,
+      winter: isWinterHome(site, l.id),
+      monthPrice: month ? c.per_month.replace("{p}", eur(month, lang)) : c.month_price,
     };
   });
   const facade = listings.flatMap((l) => l.photos).find((p) => p.url.includes("casabalbi-13"))?.url;
@@ -71,7 +77,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         }}
       />
 
-      <WindowsHero lang={lang} c={c} homes={homes} season={defaultSeason(todayRome())} search={<SearchBar lang={lang} d={d} />} />
+      <WindowsHero lang={lang} c={c} homes={homes} season={defaultSeason(todayRome(), site)} search={<SearchBar lang={lang} d={d} />} />
 
       <section className="lapping text-white">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-3">
@@ -121,7 +127,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      <section className="plaster">
+      {club && <section className="plaster">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 sm:grid-cols-2">
           <div>
             <h2 className="text-4xl leading-tight sm:text-5xl">{c.club_title}</h2>
@@ -133,7 +139,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
             <img src={facade} alt="" loading="lazy" className="aspect-video w-full object-cover" />
           )}
         </div>
-      </section>
+      </section>}
 
       <section className="mx-auto max-w-7xl px-4 pt-14">
         <h2 className="text-4xl">{d.owners_title}</h2>

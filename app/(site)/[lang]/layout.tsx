@@ -6,6 +6,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { LANGS, isLang, t } from "@/lib/i18n";
+import { getClub } from "@/lib/club";
 import { getSettings } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 
@@ -34,10 +35,11 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const settings = await getSettings();
+  const club = await getClub();
   return (
     <html lang={lang} className={`${golos.variable} ${jost.variable}`}>
       <body className="site flex min-h-screen flex-col font-sans antialiased">
-        <Header lang={lang} />
+        <Header lang={lang} logo={settings.site.logo} club={!!club} />
         <main className="flex-1">{children}</main>
         <Footer lang={lang} settings={settings} />
         <WhatsAppButton number={settings.whatsapp} text="Ciao! Vorrei informazioni su un appartamento." />

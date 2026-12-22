@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import type { Copy } from "@/lib/copy";
+import type { ClubDiscounts, Copy } from "@/lib/copy";
 
 export const FRIEND_CODE = "AMICO";
 
 type Home = { slug: string; name: string; comune: string; url: string | null };
 
 /** A guest fills in a name and a home (or arrives with ?nome=&casa= from Irina's message) and shares the link. */
-export function Postcard({ lang, c, homes }: { lang: string; c: Copy; homes: Home[] }) {
+export function Postcard({ lang, c, club, homes }: { lang: string; c: Copy; club: ClubDiscounts; homes: Home[] }) {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState(homes[0]?.slug ?? "");
   const [note, setNote] = useState<string | null>(null);
@@ -77,8 +77,8 @@ export function Postcard({ lang, c, homes }: { lang: string; c: Copy; homes: Hom
           </figcaption>
         </figure>
         <div className="mt-7 grid grid-cols-2 gap-3">
-          <p className="bg-sea p-4 text-white"><span className="font-display block text-5xl leading-none">5%</span>{c.c_friend}</p>
-          <p className="bg-sun p-4 text-ink"><span className="font-display block text-5xl leading-none">12%</span>{c.c_you}</p>
+          <p className="bg-sea p-4 text-white"><span className="font-display block text-5xl leading-none">{club.friend}%</span>{c.c_friend}</p>
+          <p className="bg-sun p-4 text-ink"><span className="font-display block text-5xl leading-none">{club.back}%</span>{c.c_you}</p>
         </div>
         <p className="mt-4 text-[15px]">{c.c_note}</p>
       </div>

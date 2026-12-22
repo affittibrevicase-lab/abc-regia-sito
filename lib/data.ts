@@ -3,6 +3,7 @@ import { SEED_LISTINGS, SEED_SETTINGS } from "./seed";
 import { hasSupabase } from "./supabase/env";
 import { publicClient } from "./supabase/public";
 import type { BusyRange, Listing, SiteSettings } from "./types";
+import { splitConfig } from "./site-config";
 import { todayRome } from "./dates";
 
 const LISTING_SELECT =
@@ -44,7 +45,9 @@ export async function getListing(slug: string): Promise<Listing | null> {
 export async function getSettings(): Promise<SiteSettings> {
   if (!hasSupabase()) return SEED_SETTINGS;
   const { data } = await publicClient().from("sito_settings").select("*").eq("id", 1).maybeSingle();
-  return data ? { ...SEED_SETTINGS, ...data, tourist_tax: data.tourist_tax ?? {} } : SEED_SETTINGS;
+  if (!data) return SEED_SETTINGS;
+  const { tax, site } = splitConfig(data.tourist_tax);
+  return { ...SEED_SETTINGS, ...data, tourist_tax: tax, site };
 }
 
 /** Busy date ranges from today on (bookings from Booking.com, manual bookings, blocks). Only dates are public. */

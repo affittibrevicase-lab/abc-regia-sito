@@ -34,6 +34,6 @@ export async function POST(req: Request) {
   } else console.log("[demo] proprietario", b);
   const text = `Nuovo proprietario dal sito\n${b.full_name}\nTel: ${b.phone ?? "-"}\nEmail: ${b.email ?? "-"}\n${b.comune}, ${b.address ?? ""}\nCamere: ${b.bedrooms}${b.sea ? ", vista/vicino mare" : ""}\nStima: ${eur(b.estimate_cents)}\n${b.message ?? ""}`;
   const s = await getSettings();
-  await Promise.all([sendEmail(process.env.NOTIFY_EMAIL || s.contact_email, `Nuovo proprietario: ${b.full_name}`, text, b.email ?? undefined), sendTelegram(`🔑 ${text}`)]);
+  await Promise.all([sendEmail(s.notify_email || process.env.NOTIFY_EMAIL || s.contact_email, `Nuovo proprietario: ${b.full_name}`, text, b.email ?? undefined), sendTelegram(`🔑 ${text}`)]);
   return Response.json({ ok: true });
 }

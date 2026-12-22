@@ -5,11 +5,13 @@ import { LongStayForm } from "@/components/site/LongStayForm";
 import { SeaView } from "@/components/site/SeaView";
 import { copy } from "@/lib/copy";
 import { guestsLabel, seaLabel } from "@/lib/facts";
-import { getListings } from "@/lib/data";
+import { getListings, getSettings } from "@/lib/data";
 import { todayRome } from "@/lib/dates";
 import { isLang, t } from "@/lib/i18n";
 import { longStayMonths } from "@/lib/season";
 import { alternates } from "@/lib/seo";
+import { isWinterHome } from "@/lib/site-config";
+import { eur } from "@/lib/pricing";
 import { windowView } from "@/lib/window-views";
 
 // Re-read apartments (and the current month) at most every 5 minutes.
@@ -26,9 +28,10 @@ export default async function LongStay({ params }: PageProps<"/[lang]/affitti-lu
   if (!isLang(lang)) notFound();
   const d = t(lang);
   const c = copy(lang);
-  const listings = await getListings();
+  const [all, { site }] = await Promise.all([getListings(), getSettings()]);
+  const listings = all.filter((l) => isWinterHome(site, l.id));
   const picture = listings.find((l) => l.slug === "villa-cattaneo") ?? listings[0];
-  const view = picture && windowView(picture);
+  const view = picture && windowView(picture, site);
   return (
     <div className="scene scene-dusk">
       <section className="mx-auto grid max-w-7xl gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
@@ -42,7 +45,7 @@ export default async function LongStay({ params }: PageProps<"/[lang]/affitti-lu
         </div>
         {view?.url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={view.url} alt="" className="hidden h-full w-full object-cover lg:block" style={{ objectPosition: view.position }} />
+          <img src={view.url} alt="" className="hidden h-full w-full object-cover lg:block" style={{ objectPosition: `${view.x}% 50%` }} />
         )}
       </section>
       <section className="plaster">
@@ -59,7 +62,9 @@ export default async function LongStay({ params }: PageProps<"/[lang]/affitti-lu
         <h2 className="text-4xl">{c.l_homes}</h2>
         <p className="mt-2">{c.l_homes_note}</p>
         <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {listings.map((l) => (
+          {listings.map((l) => {
+            const month = site.homes[l.id]?.month_price_cents;
+            return (
             <Link key={l.id} href={`/${lang}/appartamenti/${l.slug}`} className="group">
               {l.photos[0] && (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -69,8 +74,10 @@ export default async function LongStay({ params }: PageProps<"/[lang]/affitti-lu
               <p>
                 {[l.comune, seaLabel(l, lang), guestsLabel(l, lang)].filter(Boolean).join(", ")}
               </p>
+              <p className="font-semibold">{month ? c.per_month.replace("{p}", eur(month, lang)) : c.month_price}</p>
             </Link>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

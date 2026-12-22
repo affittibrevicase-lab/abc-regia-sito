@@ -16,16 +16,20 @@ export type HeroHome = {
   price: string;
   view: string;
   url: string | null;
-  position: string;
+  x: number;
+  winter: boolean;
+  monthPrice: string;
 };
 
-export function WindowsHero({ lang, c, homes, season: initial, search }: { lang: string; c: Copy; homes: HeroHome[]; season: Season; search: React.ReactNode }) {
-  const [season, setSeason] = useState<Season>(initial);
-  const [selected, setSelected] = useState(0);
+export function WindowsHero({ lang, c, homes: all, season: initial, search }: { lang: string; c: Copy; homes: HeroHome[]; season: Season; search: React.ReactNode }) {
+  const [season, setSeason] = useState<Season>(all.some((h) => h.winter) ? initial : "breve");
+  const [selected, setSelected] = useState(all[0]?.slug);
   // The third window starts closed, so it is clear that shutters open.
-  const [closed, setClosed] = useState<number[]>(homes.length > 3 ? [2] : []);
+  const [closed, setClosed] = useState<string[]>(all.length > 3 ? [all[2].slug] : []);
+  const hasWinter = all.some((h) => h.winter);
   const long = season === "lungo";
-  const home = homes[selected];
+  const homes = all.filter((h) => !long || h.winter).slice(0, 6);
+  const home = homes.find((h) => h.slug === selected) ?? homes[0];
 
   return (
     <section className={`scene ${long ? "scene-dusk" : ""}`}>
@@ -33,7 +37,7 @@ export function WindowsHero({ lang, c, homes, season: initial, search }: { lang:
         <div className="scene-grid">
           <div className="shore pt-8 lg:pt-12">
             <SeaView />
-            <div role="group" aria-label={c.tabs_label} className="flex w-full bg-cream p-1 sm:inline-flex sm:w-auto">
+            {hasWinter && <div role="group" aria-label={c.tabs_label} className="flex w-full bg-cream p-1 sm:inline-flex sm:w-auto">
               {(["breve", "lungo"] as const).map((s) => (
                 <button
                   key={s}
@@ -45,32 +49,32 @@ export function WindowsHero({ lang, c, homes, season: initial, search }: { lang:
                   {s === "breve" ? c.tab_short : c.tab_long}
                 </button>
               ))}
-            </div>
+            </div>}
             <h1 className="mt-7 text-5xl leading-none text-balance sm:text-6xl">{long ? c.long_title : c.short_title}</h1>
             <p className="mt-4 max-w-md text-[17px]">{long ? c.long_sub : c.short_sub}</p>
           </div>
 
           <div className="house">
             <div className="windows">
-              {homes.map((h, i) => {
-                const open = closed.includes(i) ? "" : "open";
+              {homes.map((h) => {
+                const open = closed.includes(h.slug) ? "" : "open";
                 return (
                   <button
                     key={h.slug}
                     type="button"
                     className="window"
-                    aria-pressed={selected === i}
+                    aria-pressed={home === h}
                     aria-label={`${c.open_window}: ${[h.name, h.view, h.sea, h.guests].filter(Boolean).join(", ")}`}
                     onClick={() => {
-                      setSelected(i);
-                      setClosed((x) => x.filter((k) => k !== i));
+                      setSelected(h.slug);
+                      setClosed((x) => x.filter((k) => k !== h.slug));
                     }}
                   >
                     <span className="frame">
                       <span className="pane">
                         {h.url && (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={h.url} alt="" style={{ objectPosition: h.position }} />
+                          <img src={h.url} alt="" style={{ objectPosition: `${h.x}% 50%` }} />
                         )}
                       </span>
                       <span className={`shutter left ${open}`} />
@@ -99,7 +103,7 @@ export function WindowsHero({ lang, c, homes, season: initial, search }: { lang:
                 {[home.sea, home.guests, home.rooms].map((f) => f && <span key={f}>{f}</span>)}
               </p>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <strong className="text-lg">{long ? c.month_price : home.price}</strong>
+                <strong className="text-lg">{long ? home.monthPrice : home.price}</strong>
                 <Link href={long ? `/${lang}/affitti-lunghi?casa=${home.slug}` : `/${lang}/appartamenti/${home.slug}`} className="btn min-h-12 bg-sun text-ink hover:bg-[#ffd14f]">
                   {long ? c.book_winter : c.check_dates}
                 </Link>
@@ -109,7 +113,7 @@ export function WindowsHero({ lang, c, homes, season: initial, search }: { lang:
         </div>
         <div className="pt-8 pb-16">
           {!long && <div className="text-ink">{search}</div>}
-          {!long && <Link href={`/${lang}/affitti-lunghi`} className="mt-5 inline-block font-semibold underline underline-offset-4">{c.winter_early}</Link>}
+          {!long && hasWinter && <Link href={`/${lang}/affitti-lunghi`} className="mt-5 inline-block font-semibold underline underline-offset-4">{c.winter_early}</Link>}
         </div>
       </div>
     </section>

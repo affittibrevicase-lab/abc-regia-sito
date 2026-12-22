@@ -11,6 +11,7 @@ const it = {
   long_sub: "Da metà settembre a maggio le case al mare si affittano a mese, con contratto. Puoi prenotare l'inverno già d'estate.",
   open_window: "Apri la finestra",
   month_price: "Prezzo mensile su richiesta",
+  per_month: "{p} al mese",
   check_dates: "Vedi le date libere",
   book_winter: "Prenota l'inverno",
   winter_early: "Prenota già ora il tuo inverno in Liguria",
@@ -20,7 +21,7 @@ const it = {
   autumn_btn: "Scegli i mesi",
   club: "Club degli ospiti",
   club_title: "Passa la chiave a un amico",
-  club_text: "Dopo la vacanza manda agli amici la cartolina della tua casa. Per loro il 5% di sconto sul primo soggiorno, per te il 12% sul prossimo.",
+  club_text: "Dopo la vacanza manda agli amici la cartolina della tua casa. Per loro il {friend}% di sconto sul primo soggiorno, per te il {back}% sul prossimo.",
   club_btn: "Crea la cartolina",
   l_title: "Casa al mare da settembre a maggio",
   l_sub: "Per chi viene a lavorare, studiare, curarsi o aspetta la fine dei lavori in casa. Tocca il primo e l'ultimo mese.",
@@ -53,9 +54,9 @@ const it = {
   c_copy: "Copia il link",
   c_copied: "Link copiato",
   c_need_name: "Scrivi il tuo nome: così sappiamo chi ringraziare.",
-  c_msg: "Siamo stati a {h} in Liguria e te la consiglio. Da questo link hai il 5% di sconto:",
-  c_note: "Lo sconto dell'amico si applica da solo aprendo il link. Per il tuo 12% chiedici il codice quando torni.",
-  c_welcome: "{n} ti consiglia questa casa: il 5% di sconto è già nel modulo.",
+  c_msg: "Siamo stati a {h} in Liguria e te la consiglio. Da questo link hai il {friend}% di sconto:",
+  c_note: "Lo sconto dell'amico si applica da solo aprendo il link. Per il tuo {back}% chiedici il codice quando torni.",
+  c_welcome: "{n} ti consiglia questa casa: il {friend}% di sconto è già nel modulo.",
   book_bar: "Prenota",
 };
 
@@ -71,6 +72,7 @@ const en: Copy = {
   long_sub: "From mid-September to May our seaside homes are let by the month, with a contract. You can book your winter as early as summer.",
   open_window: "Open the window",
   month_price: "Monthly price on request",
+  per_month: "{p} per month",
   check_dates: "See free dates",
   book_winter: "Book the winter",
   winter_early: "Book your winter in Liguria now",
@@ -80,7 +82,7 @@ const en: Copy = {
   autumn_btn: "Choose your months",
   club: "Guest club",
   club_title: "Pass the key to a friend",
-  club_text: "After your holiday, send friends a postcard of your home. They get 5% off their first stay, you get 12% off your next one.",
+  club_text: "After your holiday, send friends a postcard of your home. They get {friend}% off their first stay, you get {back}% off your next one.",
   club_btn: "Make a postcard",
   l_title: "A home by the sea, September to May",
   l_sub: "For people who come to work, study, get treatment or wait for renovations to finish. Tap the first and the last month.",
@@ -113,9 +115,9 @@ const en: Copy = {
   c_copy: "Copy the link",
   c_copied: "Link copied",
   c_need_name: "Write your name, so we know who to thank.",
-  c_msg: "We stayed at {h} in Liguria and I recommend it. This link gives you 5% off:",
-  c_note: "Your friend's discount applies by itself when they open the link. For your 12%, ask us for the code when you come back.",
-  c_welcome: "{n} recommends this home: your 5% discount is already in the form.",
+  c_msg: "We stayed at {h} in Liguria and I recommend it. This link gives you {friend}% off:",
+  c_note: "Your friend's discount applies by itself when they open the link. For your {back}%, ask us for the code when you come back.",
+  c_welcome: "{n} recommends this home: your {friend}% discount is already in the form.",
   book_bar: "Book",
 };
 
@@ -129,6 +131,7 @@ const ru: Copy = {
   long_sub: "С 15 сентября до мая квартиры у моря сдаются помесячно, с договором. Забронировать зиму можно уже летом.",
   open_window: "Открыть окно",
   month_price: "Цена за месяц по запросу",
+  per_month: "{p} в месяц",
   check_dates: "Свободные даты",
   book_winter: "Забронировать зиму",
   winter_early: "Забронируйте зиму в Лигурии уже сейчас",
@@ -138,7 +141,7 @@ const ru: Copy = {
   autumn_btn: "Подобрать месяцы",
   club: "Клуб гостей",
   club_title: "Передайте ключ другу",
-  club_text: "После отдыха отправьте друзьям открытку со своей квартирой. Им скидка 5% на первый приезд, вам 12% на следующий.",
+  club_text: "После отдыха отправьте друзьям открытку со своей квартирой. Им скидка {friend}% на первый приезд, вам {back}% на следующий.",
   club_btn: "Сделать открытку",
   l_title: "Дом у моря с сентября до мая",
   l_sub: "Для тех, кто приехал работать, учиться, лечиться или ждёт свой ремонт. Отметьте первый и последний месяц.",
@@ -171,11 +174,22 @@ const ru: Copy = {
   c_copy: "Скопировать ссылку",
   c_copied: "Ссылка скопирована",
   c_need_name: "Напишите имя, чтобы мы знали, кого благодарить.",
-  c_msg: "Мы жили в {h} в Лигурии, советую. По этой ссылке скидка 5%:",
-  c_note: "Скидка друга включится сама, когда он откроет ссылку. Код на свои 12% спросите у нас, когда соберётесь снова.",
-  c_welcome: "Вам советует эту квартиру {n}: скидка 5% уже в форме.",
+  c_msg: "Мы жили в {h} в Лигурии, советую. По этой ссылке скидка {friend}%:",
+  c_note: "Скидка друга включится сама, когда он откроет ссылку. Код на свои {back}% спросите у нас, когда соберётесь снова.",
+  c_welcome: "Вам советует эту квартиру {n}: скидка {friend}% уже в форме.",
   book_bar: "Забронировать",
 };
 
 const COPY: Record<Lang, Copy> = { it, en, ru };
+
+/** Discounts in percent: for a friend's first stay (code AMICO) and for a guest who returns (code BENTORNATO). */
+export type ClubDiscounts = { friend: number; back: number };
+
 export const copy = (lang: Lang): Copy => COPY[lang];
+
+/** The same texts with the guest club discounts filled in. */
+export function clubCopy(lang: Lang, club: ClubDiscounts): Copy {
+  const fill = (s: string) => s.replace("{friend}", String(club.friend)).replace("{back}", String(club.back));
+  const c = COPY[lang];
+  return { ...c, club_text: fill(c.club_text), c_msg: fill(c.c_msg), c_note: fill(c.c_note), c_welcome: fill(c.c_welcome) };
+}
