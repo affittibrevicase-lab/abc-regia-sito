@@ -11,7 +11,11 @@
   --color-muted: #5f6368;
   --color-line: #dadce0;
   --color-soft: #f1f3f4;
+  --color-cream: #fff4e6;
+  --color-sun: #f3b63f;
   --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-logo: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-forum), Georgia, serif;
 }
 
 html { scroll-behavior: smooth; }
@@ -24,3 +28,50 @@ body { color: var(--color-ink); background: #fff; }
 @utility input { @apply w-full rounded-xl border border-line bg-white px-3 py-2.5 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20; }
 @utility label { @apply mb-1 block text-sm font-medium text-muted; }
 @utility chip { @apply inline-flex items-center gap-1 rounded-full bg-soft px-3 py-1 text-sm; }
+
+/* ---------- Public site ("Finestre"): plaster, green shutters, square corners. The admin panel keeps the base theme. ---------- */
+.site {
+  --color-brand: #1b5341;
+  --color-brand-dark: #123b2e;
+  --color-ink: #2b1712;
+  --color-muted: #6b5148;
+  --color-line: #e6d3bf;
+  --color-soft: #fbe8d3;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --font-sans: var(--font-golos), system-ui, sans-serif;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-cream);
+}
+.site :is(h1, h2) { font-family: var(--font-display); font-weight: 400; }
+.site :is(.btn, .btn-primary, .btn-ghost) { border-radius: 0; }
+.site :focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; }
+
+.facade { background: #ec9a80; color: #2b1712; transition: background 0.8s, color 0.4s; }
+.facade-evening { background: #37304f; color: #fff4e6; }
+.facade-grid { display: grid; gap: 22px; }
+.windows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 0; }
+@media (min-width: 1024px) {
+  .facade-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); grid-template-rows: auto 1fr; gap: 24px 32px; }
+  .windows { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 6px; align-content: start; }
+  .facade-card { align-self: start; }
+}
+.window { position: relative; width: 100%; aspect-ratio: 1 / 1.12; perspective: 900px; cursor: pointer; }
+.window .pane { position: absolute; left: 25%; width: 50%; top: 2%; height: 82%; overflow: hidden; border: 7px solid #fff4e6; background: #12382c; }
+.window .pane img { width: 100%; height: 100%; object-fit: cover; }
+.window .shutter {
+  position: absolute; top: 2%; width: 25%; height: 82%; border: 5px solid #1b5341;
+  background: repeating-linear-gradient(180deg, #2c7a60 0 5px, #174838 5px 9px);
+  box-shadow: 0 5px 0 rgb(60 20 10 / 0.25); transition: transform 0.8s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.window .left { left: 25%; transform-origin: left; }
+.window .right { right: 25%; transform-origin: right; }
+.window .left.open { transform: rotateY(-164deg); }
+.window .right.open { transform: rotateY(164deg); }
+.window:hover .left:not(.open) { transform: rotateY(-40deg); }
+.window:hover .right:not(.open) { transform: rotateY(40deg); }
+.window .sill { position: absolute; left: 21%; right: 21%; top: 84%; height: 9px; background: #fff4e6; }
+.window .caption { position: absolute; inset-inline: 0; top: 88.5%; font-size: 15px; line-height: 1.2; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .facade, .window .shutter { transition: none; } }

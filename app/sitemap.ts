@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "",
     "/appartamenti",
     "/affitti-lunghi",
+    "/amici",
     "/proprietari",
     "/contatti",
     ...Object.keys(PLACES).map((p) => `/luoghi/${p}`),

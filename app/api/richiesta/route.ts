@@ -52,6 +52,10 @@ export async function POST(req: Request) {
     listingId = listing.id;
     listingName = listing.name;
     quote = r.quote;
+  } else if (b.listing_slug) {
+    const listing = await getListing(b.listing_slug);
+    listingId = listing?.id ?? null;
+    listingName = listing?.name ?? "";
   }
 
   const row = {
@@ -88,7 +92,7 @@ export async function POST(req: Request) {
 
   const settings = await getSettings();
   const summary = [
-    b.kind === "lungo" ? "AFFITTO LUNGO" : `${listingName}: ${b.checkin} → ${b.checkout} (${quote?.nights} notti)`,
+    b.kind === "lungo" ? `AFFITTO LUNGO${listingName ? ` · ${listingName}` : ""}` : `${listingName}: ${b.checkin} → ${b.checkout} (${quote?.nights} notti)`,
     `Ospiti: ${b.adults} adulti, ${b.children} bambini`,
     quote ? `Totale indicativo: ${eur(quote.total_cents)}${quote.promo_code ? ` (codice ${quote.promo_code})` : ""}` : "",
     `Nome: ${b.full_name}`,
@@ -106,7 +110,7 @@ export async function POST(req: Request) {
   await Promise.all([
     sendEmail(process.env.NOTIFY_EMAIL || settings.contact_email, `Nuova richiesta: ${listingName || "affitto lungo"} · ${b.full_name}`, summary, b.email),
     sendTelegram(`🏠 Nuova richiesta\n${summary}`),
-    sendEmail(b.email, GUEST_SUBJECT[b.language], GUEST_TEXT[b.language](b.full_name, listingName, b.checkin, b.checkout), settings.contact_email),
+    sendEmail(b.email, GUEST_SUBJECT[b.language], GUEST_TEXT[b.language](b.full_name, b.checkin ? listingName : "", b.checkin, b.checkout), settings.contact_email),
   ]);
 
   return Response.json({ ok: true, demo: !hasSupabase() });

@@ -5,6 +5,9 @@ import { getBusy, getListing, getListings, getSettings } from "@/lib/data";
 import { AMENITY_LABEL, LANGS, isLang, t, tx } from "@/lib/i18n";
 import { isValidDay, todayRome } from "@/lib/dates";
 import { Gallery } from "@/components/site/Gallery";
+import { BookBar } from "@/components/site/BookBar";
+import { copy } from "@/lib/copy";
+import { eur } from "@/lib/pricing";
 import { BookingWidget } from "@/components/site/BookingWidget";
 import { ListingCard, minPrice } from "@/components/site/ListingCard";
 import { JsonLd } from "@/components/JsonLd";
@@ -47,6 +50,9 @@ export default async function ListingPage({ params, searchParams }: PageProps<"/
   const ci = one("checkin");
   const co = one("checkout");
   const url = `${SITE_URL}/${lang}/appartamenti/${slug}`;
+  const c = copy(lang);
+  // Links from a guest's postcard carry the friend code and who sent it.
+  const friend = one("da")?.trim().slice(0, 40);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -96,6 +102,8 @@ export default async function ListingPage({ params, searchParams }: PageProps<"/
         {listing.sqm != null && <span className="chip">📐 {listing.sqm} m²</span>}
         {listing.sea_distance_m != null && <span className="chip">🌊 {listing.sea_distance_m} m {d.sea}</span>}
       </div>
+
+      {friend && <p className="mt-4 bg-sun p-4 font-semibold break-words">{c.c_welcome.replace("{n}", friend)}</p>}
 
       <div className="mt-5">
         <Gallery photos={listing.photos} name={listing.name} allLabel={d.show_all_photos} />
@@ -154,10 +162,12 @@ export default async function ListingPage({ params, searchParams }: PageProps<"/
             settings={settings}
             busy={busy}
             today={todayRome()}
-            initial={{ checkin: isValidDay(ci) ? ci : undefined, checkout: isValidDay(co) ? co : undefined, guests: Number(one("guests")) || undefined }}
+            initial={{ checkin: isValidDay(ci) ? ci : undefined, checkout: isValidDay(co) ? co : undefined, guests: Number(one("guests")) || undefined, promo: one("codice")?.slice(0, 30).toUpperCase(), invitedBy: friend }}
           />
         </aside>
       </div>
+
+      <BookBar price={`${d.from_night} ${eur(minPrice(listing), lang)} / ${d.per_night}`} label={c.book_bar} leaveRoom={!!settings.whatsapp} />
 
       {others.length > 0 && (
         <section className="mt-16">
