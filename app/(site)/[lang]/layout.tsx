@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Golos_Text, Inter, Jost } from "next/font/google";
+import { Golos_Text, Jost } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../../globals.css";
 import { Header } from "@/components/site/Header";
@@ -13,7 +13,6 @@ export const revalidate = 600;
 
 const golos = Golos_Text({ subsets: ["latin", "cyrillic"], variable: "--font-golos" });
 const jost = Jost({ subsets: ["latin", "cyrillic"], variable: "--font-jost" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" }); // the logo only
 
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));
@@ -36,7 +35,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   if (!isLang(lang)) notFound();
   const settings = await getSettings();
   return (
-    <html lang={lang} className={`${golos.variable} ${jost.variable} ${inter.variable}`}>
+    <html lang={lang} className={`${golos.variable} ${jost.variable}`}>
       <body className="site flex min-h-screen flex-col font-sans antialiased">
         <Header lang={lang} />
         <main className="flex-1">{children}</main>
