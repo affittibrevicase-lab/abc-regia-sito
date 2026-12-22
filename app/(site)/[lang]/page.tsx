@@ -74,8 +74,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       <WindowsHero lang={lang} c={c} homes={homes} season={defaultSeason(todayRome())} search={<SearchBar lang={lang} d={d} />} />
 
-      <section className="bg-brand text-cream">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-3">
+      <section className="bg-sea text-white">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-3">
           {[
             [d.why_1_t, d.why_1],
             [d.why_2_t, d.why_2],
@@ -89,7 +89,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 pt-14">
+      <section className="mx-auto max-w-7xl px-4 pt-14">
         <div className="flex items-end justify-between">
           <h2 className="text-4xl">{d.our_apartments}</h2>
           <Link href={`/${lang}/appartamenti`} className="text-sm font-medium text-brand">{d.all_apartments} →</Link>
@@ -101,7 +101,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-14">
+      <section className="mx-auto max-w-7xl px-4 py-14">
         <h2 className="text-4xl">{d.places_title}</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           {Object.entries(PLACES).map(([slug, p]) => (
@@ -114,8 +114,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      <section className="bg-[#37304f] text-cream">
-        <div className="mx-auto max-w-6xl px-4 py-14">
+      <section className="bg-night text-cream">
+        <div className="mx-auto max-w-7xl px-4 py-14">
           <h2 className="max-w-2xl text-4xl leading-tight sm:text-5xl">{c.autumn_title}</h2>
           <p className="mt-3 max-w-xl">{c.autumn_text}</p>
           <Link href={`/${lang}/affitti-lunghi`} className="btn mt-6 min-h-12 bg-sun font-semibold text-ink">{c.autumn_btn}</Link>
@@ -123,7 +123,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       <section className="bg-sun">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-14 sm:grid-cols-2">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 sm:grid-cols-2">
           <div>
             <h2 className="text-4xl leading-tight sm:text-5xl">{c.club_title}</h2>
             <p className="mt-3 max-w-lg">{c.club_text}</p>
@@ -136,7 +136,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 pt-14">
+      <section className="mx-auto max-w-7xl px-4 pt-14">
         <h2 className="text-4xl">{d.owners_title}</h2>
         <p className="mt-2 max-w-xl">{d.owners_text}</p>
         <Link href={`/${lang}/proprietari`} className="btn-ghost mt-5 min-h-12">{d.owners_btn}</Link>

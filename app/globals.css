@@ -11,8 +11,10 @@
   --color-muted: #5f6368;
   --color-line: #dadce0;
   --color-soft: #f1f3f4;
-  --color-cream: #fff4e6;
-  --color-sun: #f3b63f;
+  --color-cream: #fffaf0;
+  --color-sun: #ffc21a;
+  --color-sea: #1450c8;
+  --color-night: #14205c;
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-logo: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-forum), Georgia, serif;
@@ -29,14 +31,14 @@ body { color: var(--color-ink); background: #fff; }
 @utility label { @apply mb-1 block text-sm font-medium text-muted; }
 @utility chip { @apply inline-flex items-center gap-1 rounded-full bg-soft px-3 py-1 text-sm; }
 
-/* ---------- Public site ("Finestre"): plaster, green shutters, square corners. The admin panel keeps the base theme. ---------- */
+/* ---------- Public site ("Finestre"): brick, bright shutters, geraniums, square corners. The admin panel keeps the base theme. ---------- */
 .site {
-  --color-brand: #1b5341;
-  --color-brand-dark: #123b2e;
-  --color-ink: #2b1712;
-  --color-muted: #6b5148;
-  --color-line: #e6d3bf;
-  --color-soft: #fbe8d3;
+  --color-brand: #00734a;
+  --color-brand-dark: #005636;
+  --color-ink: #1f1a17;
+  --color-muted: #5f534c;
+  --color-line: #eadfce;
+  --color-soft: #fff0cf;
   --radius-xl: 0px;
   --radius-2xl: 0px;
   --radius-3xl: 0px;
@@ -46,32 +48,41 @@ body { color: var(--color-ink); background: #fff; }
   background: var(--color-cream);
 }
 .site :is(h1, h2) { font-family: var(--font-display); font-weight: 400; }
-.site :is(.btn, .btn-primary, .btn-ghost) { border-radius: 0; }
+.site :is(.btn, .btn-primary, .btn-ghost) { border-radius: 0; font-weight: 600; }
 .site :focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; }
 
-.facade { background: #ec9a80; color: #2b1712; transition: background 0.8s, color 0.4s; }
-.facade-evening { background: #37304f; color: #fff4e6; }
+/* Brick wall under a tiled roof. Night is a layer that fades in over the same wall. */
+.facade { position: relative; isolation: isolate; padding-top: 34px; color: #fffaf0; background: #b8391f url("/brick.svg"); }
+.facade::before { content: ""; position: absolute; inset: 0 0 auto; height: 34px; background: url("/roof.svg") repeat-x; filter: drop-shadow(0 8px 0 rgb(50 8 0 / 0.35)); }
+.facade::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(170deg, rgb(12 20 84 / 0.9), rgb(24 22 88 / 0.8)); opacity: 0; transition: opacity 0.9s; }
+.facade-evening::after { opacity: 1; }
 .facade-grid { display: grid; gap: 22px; }
-.windows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 0; }
+.facade-title { text-shadow: 0 2px 0 rgb(60 10 0 / 0.55); }
+.facade-card { box-shadow: 8px 8px 0 rgb(50 8 0 / 0.4); }
+.windows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 0; margin-bottom: 18px; }
 @media (min-width: 1024px) {
-  .facade-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); grid-template-rows: auto 1fr; gap: 24px 32px; }
-  .windows { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 6px; align-content: start; }
+  .facade-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); grid-template-rows: auto 1fr; gap: 24px 36px; }
+  .windows { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 8px; margin-bottom: 0; align-content: start; }
   .facade-card { align-self: start; }
 }
-.window { position: relative; width: 100%; aspect-ratio: 1 / 1.12; perspective: 900px; cursor: pointer; }
-.window .pane { position: absolute; left: 25%; width: 50%; top: 2%; height: 82%; overflow: hidden; border: 7px solid #fff4e6; background: #12382c; }
-.window .pane img { width: 100%; height: 100%; object-fit: cover; }
+.window { position: relative; width: 100%; aspect-ratio: 1 / 1.14; perspective: 900px; cursor: pointer; }
+.window .pane { position: absolute; left: 23%; width: 54%; top: 2%; height: 80%; overflow: hidden; border: 8px solid #fffaf0; background: #0c2f22; box-shadow: 0 0 0 2px rgb(60 10 0 / 0.4); transition: box-shadow 0.9s; }
+.window .pane img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.2) contrast(1.04); transition: transform 0.8s; }
+.window:hover .pane img { transform: scale(1.06); }
+.facade-evening .window .pane { box-shadow: 0 0 0 2px #ffc21a, 0 0 42px 8px rgb(255 190 60 / 0.6); }
 .window .shutter {
-  position: absolute; top: 2%; width: 25%; height: 82%; border: 5px solid #1b5341;
-  background: repeating-linear-gradient(180deg, #2c7a60 0 5px, #174838 5px 9px);
-  box-shadow: 0 5px 0 rgb(60 20 10 / 0.25); transition: transform 0.8s cubic-bezier(0.3, 0.8, 0.3, 1);
+  position: absolute; top: 2%; width: 27%; height: 80%; border: 5px solid #006b44;
+  background: repeating-linear-gradient(180deg, #14a86c 0 5px, #00593a 5px 9px);
+  box-shadow: 0 7px 0 rgb(50 8 0 / 0.4); transition: transform 0.8s cubic-bezier(0.3, 0.8, 0.3, 1);
 }
-.window .left { left: 25%; transform-origin: left; }
-.window .right { right: 25%; transform-origin: right; }
-.window .left.open { transform: rotateY(-164deg); }
-.window .right.open { transform: rotateY(164deg); }
+.window .left { left: 23%; transform-origin: left; }
+.window .right { right: 23%; transform-origin: right; }
+.window .left.open { transform: rotateY(-148deg); }
+.window .right.open { transform: rotateY(148deg); }
 .window:hover .left:not(.open) { transform: rotateY(-40deg); }
 .window:hover .right:not(.open) { transform: rotateY(40deg); }
-.window .sill { position: absolute; left: 21%; right: 21%; top: 84%; height: 9px; background: #fff4e6; }
-.window .caption { position: absolute; inset-inline: 0; top: 88.5%; font-size: 15px; line-height: 1.2; text-align: center; }
-@media (prefers-reduced-motion: reduce) { .facade, .window .shutter { transition: none; } }
+.window .flowers { position: absolute; left: 18%; width: 64%; top: 66%; aspect-ratio: 240 / 92; background: url("/geraniums.svg") center / 100% 100%; filter: drop-shadow(0 6px 0 rgb(50 8 0 / 0.35)); }
+/* Caption: an enamel street sign. */
+.window .caption { position: absolute; left: 50%; top: 91%; width: max-content; max-width: 100%; transform: translateX(-50%); padding: 3px 7px; font-size: 14px; line-height: 1.2; text-align: center; background: #fffaf0; color: #14205c; border: 2px solid #1450c8; }
+.window[aria-pressed="true"] .caption { background: #ffc21a; border-color: #ffc21a; color: #1f1a17; }
+@media (prefers-reduced-motion: reduce) { .facade::after, .window .pane, .window .pane img, .window .shutter { transition: none; } }

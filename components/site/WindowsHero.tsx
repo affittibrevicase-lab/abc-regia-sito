@@ -26,7 +26,7 @@ export function WindowsHero({ lang, c, homes, season: initial, search }: { lang:
 
   return (
     <section className={`facade ${long ? "facade-evening" : ""}`}>
-      <div className="mx-auto max-w-6xl px-4 pt-6 pb-10">
+      <div className="mx-auto max-w-7xl px-4 pt-8 pb-14">
         <div role="group" aria-label={c.tabs_label} className="flex w-full bg-cream p-1 sm:inline-flex sm:w-auto">
           {(["breve", "lungo"] as const).map((s) => (
             <button
@@ -34,7 +34,7 @@ export function WindowsHero({ lang, c, homes, season: initial, search }: { lang:
               type="button"
               aria-pressed={season === s}
               onClick={() => setSeason(s)}
-              className={`min-h-11 flex-auto px-3 text-[15px] leading-tight sm:px-5 ${season === s ? "bg-brand text-white" : "text-ink"}`}
+              className={`min-h-11 flex-auto px-3 text-[15px] leading-tight sm:px-5 ${season === s ? "bg-sea font-semibold text-white" : "text-ink"}`}
             >
               {s === "breve" ? c.tab_short : c.tab_long}
             </button>
@@ -43,7 +43,7 @@ export function WindowsHero({ lang, c, homes, season: initial, search }: { lang:
 
         <div className="facade-grid mt-7">
           <div className="facade-title">
-            <h1 className="text-[42px] leading-none text-balance sm:text-6xl">{long ? c.long_title : c.short_title}</h1>
+            <h1 className="text-5xl leading-[0.95] text-balance sm:text-7xl lg:text-[64px]">{long ? c.long_title : c.short_title}</h1>
             <p className="mt-4 max-w-md text-[17px]">{long ? c.long_sub : c.short_sub}</p>
           </div>
 
@@ -70,7 +70,7 @@ export function WindowsHero({ lang, c, homes, season: initial, search }: { lang:
                   </span>
                   <span className={`shutter left ${open}`} />
                   <span className={`shutter right ${open}`} />
-                  <span className="sill" />
+                  <span className="flowers" />
                   <span className={`caption ${selected === i ? "font-bold" : ""}`}>{h.view}</span>
                 </button>
               );
@@ -89,7 +89,7 @@ export function WindowsHero({ lang, c, homes, season: initial, search }: { lang:
               </p>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
                 <strong className="text-xl">{long ? c.month_price : home.price}</strong>
-                <Link href={long ? `/${lang}/affitti-lunghi?casa=${home.slug}` : `/${lang}/appartamenti/${home.slug}`} className="btn-primary min-h-12">
+                <Link href={long ? `/${lang}/affitti-lunghi?casa=${home.slug}` : `/${lang}/appartamenti/${home.slug}`} className="btn min-h-12 bg-sun text-ink hover:bg-[#ffd14f]">
                   {long ? c.ask_price : c.check_dates}
                 </Link>
               </div>

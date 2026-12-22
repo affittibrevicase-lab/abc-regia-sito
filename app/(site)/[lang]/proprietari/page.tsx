@@ -18,7 +18,7 @@ export default async function Owners({ params }: PageProps<"/[lang]/proprietari"
   if (!isLang(lang)) notFound();
   const d = t(lang);
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-7xl px-4 py-10">
       <h1 className="text-3xl font-bold">{d.owners_page_title}</h1>
       <p className="mt-3 max-w-3xl text-lg text-muted">{d.owners_page_sub}</p>
       <div className="mt-8">

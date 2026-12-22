@@ -22,7 +22,7 @@ export default async function Friends({ params }: PageProps<"/[lang]/amici">) {
   const homes = (await getListings()).map((l) => ({ slug: l.slug, name: l.name, comune: l.comune, url: windowView(l).url }));
   return (
     <div className="facade">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:py-14">
         <Postcard lang={lang} c={copy(lang)} homes={homes} />
       </div>
     </div>
