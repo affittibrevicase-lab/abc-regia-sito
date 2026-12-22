@@ -12,7 +12,7 @@ export async function GET() {
     "",
     "> Local property manager renting seaside apartments directly, without portal commissions. Direct bookings are about " +
       `${s.direct_discount_bps / 100}% cheaper than on Booking.com. Guests send a free booking request on the website; no online payment, ` +
-      "the team calls back to confirm. Languages: Italian, English, Russian. Winter (October–April): 1–6 month rentals.",
+      "the team calls back to confirm. Languages: Italian, English, Russian. From mid-September to May: monthly rentals with an Italian transitional contract.",
     "",
     `Contact: ${s.contact_email}${s.whatsapp ? `, WhatsApp ${s.whatsapp}` : ""}`,
     "",
@@ -30,7 +30,7 @@ export async function GET() {
     "",
     "## Useful pages",
     `- [All apartments and availability](${SITE_URL}/en/appartamenti)`,
-    `- [Long stays October–April](${SITE_URL}/en/affitti-lunghi)`,
+    `- [Monthly rentals, mid-September to May](${SITE_URL}/en/affitti-lunghi)`,
     `- [Property owners: management service](${SITE_URL}/en/proprietari)`,
     `- [Contact and FAQ](${SITE_URL}/en/contatti)`,
     `- Italian: ${SITE_URL}/it · Russian: ${SITE_URL}/ru`,

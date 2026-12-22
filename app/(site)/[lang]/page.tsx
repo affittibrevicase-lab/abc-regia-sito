@@ -2,7 +2,13 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getListings, getSettings } from "@/lib/data";
 import { FAQ, PLACES, isLang, t, tx } from "@/lib/i18n";
-import { ListingCard } from "@/components/site/ListingCard";
+import { WindowsHero } from "@/components/site/WindowsHero";
+import { ListingCard, minPrice } from "@/components/site/ListingCard";
+import { copy } from "@/lib/copy";
+import { todayRome } from "@/lib/dates";
+import { eur } from "@/lib/pricing";
+import { defaultSeason } from "@/lib/season";
+import { windowView } from "@/lib/window-views";
 import { SearchBar } from "@/components/site/SearchBar";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/site";
@@ -22,7 +28,26 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   if (!isLang(lang)) notFound();
   const d = t(lang);
   const [listings, settings] = await Promise.all([getListings(), getSettings()]);
-  const hero = listings.find((l) => l.slug === "villa-cattaneo")?.photos[0]?.url ?? listings[0]?.photos[0]?.url;
+  const c = copy(lang);
+  const homes = listings.slice(0, 6).map((l) => {
+    const v = windowView(l);
+    return {
+      slug: l.slug,
+      name: l.name,
+      comune: l.comune,
+      summary: tx(l.summary, lang),
+      facts: [
+        `${l.max_guests} ${d.guests}`,
+        l.bedrooms != null && `${l.bedrooms} ${d.bedrooms}`,
+        l.sea_distance_m != null ? `${l.sea_distance_m} m ${d.sea}` : l.sqm != null && `${l.sqm} m²`,
+      ].filter((f): f is string => !!f),
+      price: `${d.from_night} ${eur(minPrice(l), lang)} / ${d.per_night}`,
+      view: tx(v.label, lang),
+      url: v.url,
+      position: v.position,
+    };
+  });
+  const facade = listings.flatMap((l) => l.photos).find((p) => p.url.includes("casabalbi-13"))?.url;
 
   return (
     <>
@@ -47,43 +72,26 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         }}
       />
 
-      <section className="relative">
-        <div className="absolute inset-0 overflow-hidden">
-          {hero && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={hero} alt="" className="h-full w-full object-cover" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-black/10" />
-        </div>
-        <div className="relative mx-auto max-w-6xl px-4 pt-20 pb-16 sm:pt-28">
-          <h1 className="max-w-2xl text-4xl font-bold text-white sm:text-5xl">{d.hero_title}</h1>
-          <p className="mt-4 max-w-xl text-lg text-white/90">{d.hero_sub}</p>
-          <div className="mt-8 max-w-4xl">
-            <SearchBar lang={lang} d={d} />
-          </div>
-        </div>
-      </section>
+      <WindowsHero lang={lang} c={c} homes={homes} season={defaultSeason(todayRome())} search={<SearchBar lang={lang} d={d} />} />
 
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <h2 className="text-2xl font-semibold">{d.why_title}</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <section className="bg-brand text-cream">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-3">
           {[
-            ["bg-g-blue", "€", d.why_1_t, d.why_1],
-            ["bg-g-green", "✓", d.why_2_t, d.why_2],
-            ["bg-g-red", "♥", d.why_3_t, d.why_3],
-          ].map(([color, icon, title, text]) => (
-            <div key={title} className="card p-5">
-              <span className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-lg font-bold text-white ${color}`}>{icon}</span>
-              <h3 className="mt-3 font-semibold">{title}</h3>
-              <p className="mt-1 text-sm text-muted">{text}</p>
+            [d.why_1_t, d.why_1],
+            [d.why_2_t, d.why_2],
+            [d.why_3_t, d.why_3],
+          ].map(([title, text]) => (
+            <div key={title}>
+              <h2 className="text-3xl leading-tight">{title}</h2>
+              <p className="mt-2">{text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4">
+      <section className="mx-auto max-w-6xl px-4 pt-14">
         <div className="flex items-end justify-between">
-          <h2 className="text-2xl font-semibold">{d.our_apartments}</h2>
+          <h2 className="text-4xl">{d.our_apartments}</h2>
           <Link href={`/${lang}/appartamenti`} className="text-sm font-medium text-brand">{d.all_apartments} →</Link>
         </div>
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -94,11 +102,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-14">
-        <h2 className="text-2xl font-semibold">{d.places_title}</h2>
+        <h2 className="text-4xl">{d.places_title}</h2>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          {Object.entries(PLACES).map(([slug, p], i) => (
+          {Object.entries(PLACES).map(([slug, p]) => (
             <Link key={slug} href={`/${lang}/luoghi/${slug}`} className="card p-6 transition hover:shadow-lg">
-              <span className={`text-sm font-semibold ${i ? "text-g-red" : "text-g-blue"}`}>Liguria · SV</span>
+              <span className="text-sm font-semibold text-muted">Liguria · SV</span>
               <h3 className="mt-1 text-xl font-semibold">{p.name}</h3>
               <p className="mt-2 text-sm text-muted">{tx(p.text, lang)}</p>
             </Link>
@@ -106,21 +114,36 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-4 px-4 sm:grid-cols-2">
-        <div className="rounded-3xl bg-g-yellow/15 p-7">
-          <h2 className="text-xl font-semibold">{d.long_title}</h2>
-          <p className="mt-2 text-muted">{d.long_text}</p>
-          <Link href={`/${lang}/affitti-lunghi`} className="btn-primary mt-5">{d.long_btn}</Link>
-        </div>
-        <div className="rounded-3xl bg-g-green/10 p-7">
-          <h2 className="text-xl font-semibold">{d.owners_title}</h2>
-          <p className="mt-2 text-muted">{d.owners_text}</p>
-          <Link href={`/${lang}/proprietari`} className="btn-primary mt-5 bg-g-green hover:bg-g-green/90">{d.owners_btn}</Link>
+      <section className="bg-[#37304f] text-cream">
+        <div className="mx-auto max-w-6xl px-4 py-14">
+          <h2 className="max-w-2xl text-4xl leading-tight sm:text-5xl">{c.autumn_title}</h2>
+          <p className="mt-3 max-w-xl">{c.autumn_text}</p>
+          <Link href={`/${lang}/affitti-lunghi`} className="btn mt-6 min-h-12 bg-sun font-semibold text-ink">{c.autumn_btn}</Link>
         </div>
       </section>
 
+      <section className="bg-sun">
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-14 sm:grid-cols-2">
+          <div>
+            <h2 className="text-4xl leading-tight sm:text-5xl">{c.club_title}</h2>
+            <p className="mt-3 max-w-lg">{c.club_text}</p>
+            <Link href={`/${lang}/amici`} className="btn-primary mt-6 min-h-12">{c.club_btn}</Link>
+          </div>
+          {facade && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={facade} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+          )}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pt-14">
+        <h2 className="text-4xl">{d.owners_title}</h2>
+        <p className="mt-2 max-w-xl">{d.owners_text}</p>
+        <Link href={`/${lang}/proprietari`} className="btn-ghost mt-5 min-h-12">{d.owners_btn}</Link>
+      </section>
+
       <section className="mx-auto max-w-3xl px-4 py-14">
-        <h2 className="text-2xl font-semibold">{d.faq_title}</h2>
+        <h2 className="text-4xl">{d.faq_title}</h2>
         <div className="mt-4 divide-y divide-line">
           {FAQ.map((f) => (
             <details key={tx(f.q, "it")} className="group py-4">

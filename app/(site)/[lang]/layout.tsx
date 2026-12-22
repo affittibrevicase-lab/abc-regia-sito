@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Forum, Golos_Text, Inter } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../../globals.css";
 import { Header } from "@/components/site/Header";
@@ -11,7 +11,9 @@ import { SITE_URL } from "@/lib/site";
 
 export const revalidate = 600;
 
-const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter" });
+const golos = Golos_Text({ subsets: ["latin", "cyrillic"], variable: "--font-golos" });
+const forum = Forum({ weight: "400", subsets: ["latin", "cyrillic"], variable: "--font-forum" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" }); // the logo only
 
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));
@@ -34,8 +36,8 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   if (!isLang(lang)) notFound();
   const settings = await getSettings();
   return (
-    <html lang={lang} className={inter.variable}>
-      <body className="flex min-h-screen flex-col font-sans antialiased">
+    <html lang={lang} className={`${golos.variable} ${forum.variable} ${inter.variable}`}>
+      <body className="site flex min-h-screen flex-col font-sans antialiased">
         <Header lang={lang} />
         <main className="flex-1">{children}</main>
         <Footer lang={lang} settings={settings} />

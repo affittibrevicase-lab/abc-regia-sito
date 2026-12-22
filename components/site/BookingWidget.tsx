@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Calendar } from "./Calendar";
 import { computeQuote, eur } from "@/lib/pricing";
 import type { Dict } from "@/lib/i18n";
@@ -12,7 +12,7 @@ type Props = {
   settings: SiteSettings;
   busy: BusyRange[];
   today: string;
-  initial: { checkin?: string; checkout?: string; guests?: number };
+  initial: { checkin?: string; checkout?: string; guests?: number; promo?: string; invitedBy?: string };
 };
 
 export function BookingWidget({ lang, d, listing, settings, busy, today, initial }: Props) {
@@ -20,7 +20,7 @@ export function BookingWidget({ lang, d, listing, settings, busy, today, initial
   const [checkout, setCheckout] = useState<string | null>(initial.checkout ?? null);
   const [adults, setAdults] = useState(Math.min(initial.guests || 2, listing.max_guests));
   const [children, setChildren] = useState(0);
-  const [promoInput, setPromoInput] = useState("");
+  const [promoInput, setPromoInput] = useState(initial.promo ?? "");
   const [promo, setPromo] = useState<Promo | null>(null);
   const [promoMsg, setPromoMsg] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -34,10 +34,10 @@ export function BookingWidget({ lang, d, listing, settings, busy, today, initial
   const errText = (r: NonNullable<typeof result>) =>
     r.ok ? null : r.error === "min_nights" ? d.err_min.replace("{n}", String(r.min_nights)) : r.error === "busy" ? d.err_busy : r.error === "guests" ? d.err_guests : d.err_dates;
 
-  async function applyPromo() {
+  async function applyPromo(code = promoInput) {
     setPromoMsg(null);
-    const res = await fetch("/api/promo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: promoInput }) });
-    const j = await res.json().catch(() => null);
+    const res = await fetch("/api/promo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code }) }).catch(() => null);
+    const j = await res?.json().catch(() => null);
     if (j?.ok) {
       setPromo(j.promo);
       setPromoMsg(d.promo_ok);
@@ -46,6 +46,13 @@ export function BookingWidget({ lang, d, listing, settings, busy, today, initial
       setPromoMsg(d.promo_bad);
     }
   }
+
+  // A code that came with the link is applied without a click.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (initial.promo) void applyPromo(initial.promo);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -99,7 +106,7 @@ export function BookingWidget({ lang, d, listing, settings, busy, today, initial
   const q = result?.ok ? result.quote : null;
 
   return (
-    <form onSubmit={submit} className="card p-5" id="prenota">
+    <form onSubmit={submit} className="card scroll-mt-32 p-5" id="prenota">
       <h2 className="text-xl font-semibold">{d.book_title}</h2>
       <p className="mt-1 text-sm text-muted">{d.book_note}</p>
 
@@ -150,7 +157,7 @@ export function BookingWidget({ lang, d, listing, settings, busy, today, initial
 
       <div className="mt-3 flex gap-2">
         <input className="input" placeholder={d.promo} value={promoInput} onChange={(e) => setPromoInput(e.target.value.toUpperCase())} />
-        <button type="button" className="btn-ghost shrink-0" onClick={applyPromo} disabled={!promoInput}>
+        <button type="button" className="btn-ghost shrink-0" onClick={() => applyPromo()} disabled={!promoInput}>
           {d.promo_apply}
         </button>
       </div>
@@ -190,7 +197,7 @@ export function BookingWidget({ lang, d, listing, settings, busy, today, initial
             <option key={o}>{o}</option>
           ))}
         </select>
-        <input name="invited_by" maxLength={120} className="input" placeholder={d.invited_by} />
+        <input name="invited_by" defaultValue={initial.invitedBy} maxLength={120} className="input" placeholder={d.invited_by} />
         <textarea name="message" maxLength={2000} rows={3} className="input" placeholder={d.message} />
         {/* honeypot against bots */}
         <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />

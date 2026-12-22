@@ -8,7 +8,7 @@ export function Gallery({ photos, name, allLabel }: { photos: Photo[]; name: str
   const main = photos.slice(0, 5);
   return (
     <>
-      <div className="relative grid gap-2 overflow-hidden rounded-3xl sm:grid-cols-4 sm:grid-rows-2" style={{ aspectRatio: "16/7" }}>
+      <div className="relative grid aspect-[4/3] gap-2 overflow-hidden rounded-3xl sm:aspect-[16/7] sm:grid-cols-4 sm:grid-rows-2">
         {main.map((p, i) => (
           <button
             key={p.url}
