@@ -3,16 +3,17 @@ import { LangSwitch } from "./LangSwitch";
 import { SiteLogo } from "./SiteLogo";
 import { copy } from "@/lib/copy";
 import { t } from "@/lib/i18n";
+import type { SiteConfig } from "@/lib/site-config";
 import type { Lang } from "@/lib/types";
 
-export function Header({ lang }: { lang: Lang }) {
+export function Header({ lang, logo, club }: { lang: Lang; logo: SiteConfig["logo"]; club: boolean }) {
   const d = t(lang);
   const links = [
     [`/${lang}/appartamenti`, d.nav_apartments],
     [`/${lang}/luoghi/albisola-superiore`, "Albisola"],
     [`/${lang}/luoghi/savona`, "Savona"],
     [`/${lang}/affitti-lunghi`, d.nav_long],
-    [`/${lang}/amici`, copy(lang).club],
+    ...(club ? [[`/${lang}/amici`, copy(lang).club]] : []),
     [`/${lang}/proprietari`, d.nav_owners],
     [`/${lang}/contatti`, d.nav_contact],
   ];
@@ -20,7 +21,7 @@ export function Header({ lang }: { lang: Lang }) {
     <header className="sticky top-0 z-40 border-b border-line bg-cream">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-1.5">
         <Link href={`/${lang}`}>
-          <SiteLogo className="h-14 lg:h-17" />
+          <SiteLogo logo={logo} className="h-14 lg:h-17" />
         </Link>
         <nav className="ml-4 hidden gap-1 lg:flex">
           {links.map(([href, label]) => (

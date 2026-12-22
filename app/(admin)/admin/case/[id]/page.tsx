@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SaveForm } from "@/components/admin/SaveForm";
 import { adminListing } from "@/lib/admin-data";
 import { ListingForm } from "@/components/admin/ListingForm";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
@@ -68,14 +69,13 @@ export default async function EditHouse({ params }: PageProps<"/admin/case/[id]"
             ))}
           </tbody>
         </table>
-        <form action={addSeasonPrice.bind(null, l.id)} className="grid gap-2 sm:grid-cols-6">
+        <SaveForm action={addSeasonPrice.bind(null, l.id)} clear button="Aggiungi" className="grid gap-2 sm:grid-cols-6">
           <input name="label" className="input" placeholder="Es. Agosto" />
           <input name="start_date" type="date" required className="input" />
           <input name="end_date" type="date" required className="input" />
           <input name="price" inputMode="decimal" required className="input" placeholder="€/notte" />
           <input name="min_nights" type="number" min={1} className="input" placeholder="Notti min" />
-          <button className="btn-primary">Aggiungi</button>
-        </form>
+        </SaveForm>
       </section>
 
       <section id="ical" className="card space-y-3 p-5 text-sm">

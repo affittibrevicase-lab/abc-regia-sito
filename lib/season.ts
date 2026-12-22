@@ -1,16 +1,14 @@
+import type { SiteConfig } from "./site-config";
 import type { Lang } from "./types";
 
 /** "breve" = nights at the seaside, "lungo" = month-by-month rentals. */
 export type Season = "breve" | "lungo";
 
-// The home page opens on monthly rentals between these dates (MM-DD, inclusive), on nights the rest of the year.
-// Guests can always switch by hand. From February on, people are already booking their summer.
-const LONG_FROM = "09-15";
-const LONG_TO = "01-31";
-
-export function defaultSeason(today: string): Season {
+/** Which season the home page opens on. The dates are set in /admin/inverno; guests can always switch by hand. */
+export function defaultSeason(today: string, { winter_from, winter_to }: Pick<SiteConfig, "winter_from" | "winter_to">): Season {
   const md = today.slice(5);
-  return md >= LONG_FROM || md <= LONG_TO ? "lungo" : "breve";
+  const winter = winter_from <= winter_to ? md >= winter_from && md <= winter_to : md >= winter_from || md <= winter_to;
+  return winter ? "lungo" : "breve";
 }
 
 /** Months ("YYYY-MM") offered for monthly rentals: from now (or mid-September) to the end of May. */

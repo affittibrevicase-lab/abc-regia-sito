@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import Link from "next/link";
 import "../../globals.css";
-import { Logo } from "@/components/Logo";
+import { SiteLogo } from "@/components/site/SiteLogo";
+import { getSettings } from "@/lib/data";
 import { hasSupabase } from "@/lib/supabase/env";
 
 const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter" });
@@ -13,19 +14,22 @@ const NAV = [
   ["/admin", "Richieste"],
   ["/admin/calendario", "Calendario"],
   ["/admin/case", "Case e prezzi"],
+  ["/admin/vetrina", "Vetrina"],
+  ["/admin/inverno", "Inverno"],
   ["/admin/promo", "Codici sconto"],
   ["/admin/impostazioni", "Impostazioni"],
 ];
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const { site } = await getSettings();
   return (
     <html lang="it" className={inter.variable}>
       <body className="min-h-screen bg-soft font-sans antialiased">
         <header className="border-b border-line bg-white">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
-            <Link href="/admin"><Logo /></Link>
+            <Link href="/admin"><SiteLogo logo={site.logo} className="h-12" /></Link>
             <span className="text-sm text-muted">pannello sito</span>
-            <nav className="ml-auto flex flex-wrap gap-1 text-sm">
+            <nav className="flex flex-wrap gap-1 text-sm lg:ml-auto">
               {NAV.map(([href, label]) => (
                 <Link key={href} href={href} className="rounded-full px-3 py-1.5 hover:bg-soft">{label}</Link>
               ))}

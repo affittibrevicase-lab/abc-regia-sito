@@ -1,3 +1,5 @@
+import type { SiteConfig } from "./site-config";
+
 export type Lang = "it" | "en" | "ru";
 export type I18nText = Partial<Record<Lang, string>>;
 
@@ -57,6 +59,8 @@ export type SiteSettings = {
   tourist_tax: Partial<Record<Comune, TouristTax>>;
   company_name: string;
   company_vat: string | null;
+  notify_email: string | null; // where requests arrive; empty = contact_email
+  site: SiteConfig;
 };
 
 export type BusyRange = { start_date: string; end_date: string }; // end = checkout day (exclusive)

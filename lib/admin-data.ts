@@ -1,6 +1,7 @@
 import "server-only";
 import { requireAdmin } from "./admin-auth";
 import { SEED_LISTINGS, SEED_SETTINGS } from "./seed";
+import { splitConfig } from "./site-config";
 import type { Listing, SiteSettings } from "./types";
 
 export type AdminListing = Listing & { ical_import_url: string | null; ical_export_token: string | null; ical_last_sync: string | null; ical_last_error: string | null; house_id: string | null };
@@ -94,9 +95,11 @@ export async function adminPromos(): Promise<PromoRow[]> {
   return data as PromoRow[];
 }
 
-export async function adminSettings(): Promise<SiteSettings & { notify_email: string | null }> {
+export async function adminSettings(): Promise<SiteSettings> {
   const db = await requireAdmin();
-  if (!db) return { ...SEED_SETTINGS, notify_email: null };
-  const { data } = await db.from("sito_settings").select("*").eq("id", 1).single();
-  return { ...SEED_SETTINGS, ...data };
+  if (!db) return SEED_SETTINGS;
+  const { data, error } = await db.from("sito_settings").select("*").eq("id", 1).single();
+  if (error) throw error;
+  const { tax, site } = splitConfig(data.tourist_tax);
+  return { ...SEED_SETTINGS, ...data, tourist_tax: tax, site };
 }

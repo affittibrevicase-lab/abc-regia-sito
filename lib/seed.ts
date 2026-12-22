@@ -1,4 +1,5 @@
 // Demo data used when Supabase is not configured (preview), and source of supabase/seed.sql.
+import { DEFAULT_CONFIG } from "./site-config";
 import type { Listing, SiteSettings } from "./types";
 
 const photos = (prefix: string, n: number) =>
@@ -191,4 +192,6 @@ export const SEED_SETTINGS: SiteSettings = {
   tourist_tax: {},
   company_name: "ABC Regia",
   company_vat: null,
+  notify_email: null,
+  site: DEFAULT_CONFIG,
 };

@@ -1,3 +1,4 @@
+import { SaveForm } from "@/components/admin/SaveForm";
 import { adminListings, adminRequests } from "@/lib/admin-data";
 import { eur } from "@/lib/pricing";
 import { nightsBetween } from "@/lib/dates";
@@ -35,7 +36,7 @@ export default async function Requests() {
       </div>
       {requests.length === 0 && <p className="text-muted">Ancora nessuna richiesta.</p>}
       {requests.map((r) => (
-        <form key={r.id} action={setRequestStatus.bind(null, r.id)} className="card grid gap-3 p-4 md:grid-cols-[1fr_260px]">
+        <SaveForm key={r.id} action={setRequestStatus.bind(null, r.id)} className="card grid gap-3 p-4 md:grid-cols-[1fr_260px]" buttonClass="md:col-start-2">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className={`chip text-xs font-medium ${STATUS[r.status]}`}>{r.status}</span>
@@ -65,10 +66,9 @@ export default async function Requests() {
               {Object.keys(STATUS).map((s) => <option key={s}>{s}</option>)}
             </select>
             <textarea name="admin_notes" defaultValue={r.admin_notes ?? ""} rows={2} className="input text-sm" placeholder="Note interne" />
-            <button className="btn-primary">Salva</button>
             <p className="text-xs text-muted">«confermata» blocca le date sul calendario e su Booking.</p>
           </div>
-        </form>
+        </SaveForm>
       ))}
     </div>
   );

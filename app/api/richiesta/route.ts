@@ -108,7 +108,7 @@ export async function POST(req: Request) {
     .join("\n");
 
   await Promise.all([
-    sendEmail(process.env.NOTIFY_EMAIL || settings.contact_email, `Nuova richiesta: ${listingName || "affitto lungo"} · ${b.full_name}`, summary, b.email),
+    sendEmail(settings.notify_email || process.env.NOTIFY_EMAIL || settings.contact_email, `Nuova richiesta: ${listingName || "affitto lungo"} · ${b.full_name}`, summary, b.email),
     sendTelegram(`🏠 Nuova richiesta\n${summary}`),
     sendEmail(b.email, GUEST_SUBJECT[b.language], GUEST_TEXT[b.language](b.full_name, b.checkin ? listingName : "", b.checkin, b.checkout), settings.contact_email),
   ]);

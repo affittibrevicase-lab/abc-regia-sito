@@ -1,24 +1,40 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, unstable_rethrow } from "next/navigation";
+import type { SaveResult } from "@/components/admin/SaveForm";
 import { requireAdmin } from "@/lib/admin-auth";
 import { isValidDay } from "@/lib/dates";
 import { parseImportUrls } from "@/lib/portals";
 import { syncAllIcal } from "@/lib/ical-sync";
+import { updateSiteConfig } from "@/lib/admin-config";
+import { joinConfig, splitConfig } from "@/lib/site-config";
 
 const str = (f: FormData, k: string) => {
   const v = f.get(k);
   return typeof v === "string" && v.trim() !== "" ? v.trim() : null;
 };
-const int = (f: FormData, k: string) => {
+/** Shown to the manager as it is. */
+class FormError extends Error {}
+
+const num = (f: FormData, k: string) => {
   const v = str(f, k);
-  return v === null ? null : Math.round(Number(v.replace(",", ".")));
+  if (v === null) return null;
+  const n = Number(v.replace(/[€%\s]/g, "").replace(",", "."));
+  if (!Number.isFinite(n) || n < 0) throw new FormError(`«${v}» non è un numero valido.`);
+  return n;
+};
+const int = (f: FormData, k: string) => {
+  const n = num(f, k);
+  return n === null ? null : Math.round(n);
 };
 const cents = (f: FormData, k: string) => {
-  const v = str(f, k);
-  return v === null ? null : Math.round(Number(v.replace(",", ".")) * 100);
+  const n = num(f, k);
+  return n === null ? null : Math.round(n * 100);
 };
-const i18n = (f: FormData, k: string) => ({ it: str(f, `${k}_it`) ?? "", en: str(f, `${k}_en`) ?? "", ru: str(f, `${k}_ru`) ?? "" });
+const i18n = (f: FormData, k: string, id?: string) => {
+  const get = (lang: string) => str(f, id ? `${k}_${lang}_${id}` : `${k}_${lang}`) ?? "";
+  return { it: get("it"), en: get("en"), ru: get("ru") };
+};
 
 function done(paths: string[]) {
   paths.forEach((p) => revalidatePath(p));
@@ -31,7 +47,36 @@ async function db() {
   return c;
 }
 
-export async function saveListing(id: string | null, f: FormData) {
+/** Runs a save and turns failures into a message, so the form can show it and keep what was typed. */
+async function attempt(job: () => Promise<void>): Promise<SaveResult> {
+  try {
+    await job();
+    return { ok: true };
+  } catch (e) {
+    unstable_rethrow(e);
+    if (!(e instanceof FormError)) console.error("admin save", e);
+    return { ok: false, error: e instanceof FormError ? e.message : explain(e) };
+  }
+}
+
+function explain(e: unknown): string {
+  const m = e instanceof Error ? e.message : String((e as { message?: unknown })?.message ?? "");
+  if (m.startsWith("Demo:")) return m;
+  if (/duplicate key.*slug/.test(m)) return "Questo indirizzo web (slug) è già usato da un'altra casa.";
+  if (/slug_check/.test(m)) return "Indirizzo web: solo lettere minuscole, numeri e trattini.";
+  if (/cin_check/.test(m)) return "Il CIN non è nel formato giusto (esempio: IT009004C2F766TFNX).";
+  if (/whatsapp_check/.test(m)) return "WhatsApp: scrivi il numero con il prefisso, per esempio +39 333 1234567.";
+  if (/(video|booking|ical_import)_url_check/.test(m)) return "I link devono iniziare con https://";
+  if (/code_check/.test(m)) return "Il codice può avere da 3 a 30 lettere, numeri, - o _.";
+  if (/discount_bps_check/.test(m)) return "Lo sconto deve essere tra 0,01% e 50%.";
+  return `Non salvato: ${m || "errore sconosciuto"}`;
+}
+
+export async function saveListing(id: string | null, f: FormData): Promise<SaveResult> {
+  return attempt(() => writeListing(id, f));
+}
+
+async function writeListing(id: string | null, f: FormData) {
   const c = await db();
   const row = {
     name: str(f, "name"),
@@ -111,11 +156,15 @@ export async function movePhoto(listingId: string, photoId: string, dir: -1 | 1)
   done([`/admin/case/${listingId}`]);
 }
 
-export async function addSeasonPrice(listingId: string, f: FormData) {
+export async function addSeasonPrice(listingId: string, f: FormData): Promise<SaveResult> {
+  return attempt(() => writeSeasonPrice(listingId, f));
+}
+
+async function writeSeasonPrice(listingId: string, f: FormData) {
   const c = await db();
   const start = str(f, "start_date");
   const end = str(f, "end_date");
-  if (!isValidDay(start) || !isValidDay(end) || end < start) throw new Error("Date non valide");
+  if (!isValidDay(start) || !isValidDay(end) || end < start) throw new FormError("Controlla le date: la fine non può essere prima dell'inizio.");
   const { error } = await c.from("sito_season_prices").insert({
     listing_id: listingId,
     label: str(f, "label"),
@@ -157,7 +206,11 @@ export async function deleteBlock(id: string) {
   done([`/admin/calendario`]);
 }
 
-export async function setRequestStatus(id: string, f: FormData) {
+export async function setRequestStatus(id: string, f: FormData): Promise<SaveResult> {
+  return attempt(() => writeRequestStatus(id, f));
+}
+
+async function writeRequestStatus(id: string, f: FormData) {
   const c = await db();
   const status = str(f, "status");
   const { data: r, error } = await c
@@ -181,10 +234,14 @@ export async function setRequestStatus(id: string, f: FormData) {
   done(["/admin", "/admin/calendario"]);
 }
 
-export async function savePromo(f: FormData) {
+export async function savePromo(f: FormData): Promise<SaveResult> {
+  return attempt(() => writePromo(f));
+}
+
+async function writePromo(f: FormData) {
   const c = await db();
   const code = (str(f, "code") ?? "").toUpperCase();
-  const pct = Number((str(f, "percent") ?? "0").replace(",", "."));
+  const pct = num(f, "percent") ?? 0;
   const { error } = await c.from("sito_promo_codes").upsert({
     code,
     description: str(f, "description"),
@@ -203,7 +260,11 @@ export async function deletePromo(code: string) {
   done(["/admin/promo"]);
 }
 
-export async function saveSettings(f: FormData) {
+export async function saveSettings(f: FormData): Promise<SaveResult> {
+  return attempt(() => writeSettings(f));
+}
+
+async function writeSettings(f: FormData) {
   const c = await db();
   const tax: Record<string, unknown> = {};
   for (const comune of ["Savona", "Albisola Superiore", "Albissola Marina"]) {
@@ -211,6 +272,8 @@ export async function saveSettings(f: FormData) {
     const cpn = cents(f, `tax_${k}`);
     if (cpn) tax[comune] = { cents_per_person_night: cpn, max_nights: int(f, `taxmax_${k}`) ?? 0, exempt_under_age: int(f, `taxage_${k}`) ?? 0 };
   }
+  const { data: current, error: e0 } = await c.from("sito_settings").select("tourist_tax").eq("id", 1).single();
+  if (e0) throw e0;
   const { error } = await c
     .from("sito_settings")
     .update({
@@ -218,14 +281,53 @@ export async function saveSettings(f: FormData) {
       company_vat: str(f, "company_vat"),
       contact_email: str(f, "contact_email"),
       notify_email: str(f, "notify_email"),
-      whatsapp: str(f, "whatsapp")?.replace(/[\s-]/g, "") ?? null,
+      whatsapp: phoneNumber(str(f, "whatsapp")),
       phone: str(f, "phone"),
-      direct_discount_bps: Math.round(Number((str(f, "direct_discount") ?? "10").replace(",", ".")) * 100),
-      tourist_tax: tax,
+      direct_discount_bps: Math.round((num(f, "direct_discount") ?? 10) * 100),
+      tourist_tax: joinConfig(tax, splitConfig(current.tourist_tax).site),
     })
     .eq("id", 1);
   if (error) throw new Error(error.message);
   done(["/admin/impostazioni"]);
+}
+
+/** "333 123 4567", "0039 333…" and "+39 (333)…" all become +39333…: an Italian mobile number may come without its prefix. */
+function phoneNumber(v: string | null): string | null {
+  if (!v) return null;
+  const n = v.replace(/[^\d+]/g, "").replace(/^00/, "+");
+  return /^3\d{8,9}$/.test(n) ? `+39${n}` : n;
+}
+
+export async function saveWindows(f: FormData): Promise<SaveResult> {
+  return attempt(async () => {
+    const c = await db();
+    const ids = f.getAll("id").map(String);
+    const rows = ids.map((id, i) => ({ id, sort_order: i + 1, sea_distance_m: int(f, `sea_${id}`), max_guests: int(f, `guests_${id}`) ?? 1 }));
+    const windows = Object.fromEntries(
+      ids.map((id) => [id, { photo: str(f, `photo_${id}`), label: i18n(f, "label", id), x: Math.min(100, int(f, `x_${id}`) ?? 50) }]),
+    );
+    for (const { id, ...row } of rows) {
+      const { error } = await c.from("sito_listings").update(row).eq("id", id);
+      if (error) throw new Error(error.message);
+    }
+    await updateSiteConfig(c, (s) => ({ ...s, homes: { ...s.homes, ...Object.fromEntries(ids.map((id) => [id, { ...s.homes[id], window: windows[id] }])) } }));
+    done(["/admin/vetrina", "/admin/case"]);
+  });
+}
+
+export async function saveWinter(f: FormData): Promise<SaveResult> {
+  return attempt(async () => {
+    const c = await db();
+    const day = (k: string) => {
+      const md = `${str(f, `${k}_m`)}-${(str(f, `${k}_d`) ?? "").padStart(2, "0")}`;
+      if (!isValidDay(`2026-${md}`)) throw new FormError("Questo giorno non esiste nel mese scelto.");
+      return md;
+    };
+    const dates = { winter_from: day("from"), winter_to: day("to") };
+    const homes = f.getAll("id").map(String).map((id) => [id, { winter: f.get(`winter_${id}`) === "on", month_price_cents: cents(f, `price_${id}`) }] as const);
+    await updateSiteConfig(c, (s) => ({ ...s, ...dates, homes: { ...s.homes, ...Object.fromEntries(homes.map(([id, h]) => [id, { ...s.homes[id], ...h }])) } }));
+    done(["/admin/inverno"]);
+  });
 }
 
 export async function syncNow() {
@@ -233,5 +335,3 @@ export async function syncNow() {
   await syncAllIcal();
   done(["/admin/calendario", "/admin/case"]);
 }
-
-

@@ -1,3 +1,4 @@
+import { SaveForm } from "@/components/admin/SaveForm";
 import { adminPromos } from "@/lib/admin-data";
 import { deletePromo, savePromo } from "../actions";
 
@@ -7,6 +8,7 @@ export default async function Promos() {
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Codici sconto</h1>
       <p className="text-sm text-muted">Idee: BENTORNATO −12% per chi è già stato ospite, AMICO −5% per chi arriva consigliato, FB-ALBISOLA per i gruppi Facebook (così vedi da dove arrivano).</p>
+      <p className="text-sm text-muted">AMICO e BENTORNATO servono al «Club degli ospiti»: se cambi la percentuale, il sito si aggiorna da solo. Se ne elimini o disattivi uno, il club sparisce dal sito.</p>
       <div className="card divide-y divide-line">
         {promos.map((p) => (
           <div key={p.code} className="flex flex-wrap items-center gap-3 p-3 text-sm">
@@ -20,7 +22,7 @@ export default async function Promos() {
           </div>
         ))}
       </div>
-      <form action={savePromo} className="card grid gap-2 p-4 sm:grid-cols-6">
+      <SaveForm action={savePromo} clear buttonClass="sm:col-start-6" className="card grid gap-2 p-4 sm:grid-cols-6">
         <p className="font-medium sm:col-span-6">Nuovo codice (o modifica: stesso codice)</p>
         <input name="code" required pattern="[A-Za-z0-9_-]{3,30}" className="input uppercase" placeholder="CODICE" />
         <input name="percent" required inputMode="decimal" className="input" placeholder="% sconto" />
@@ -28,8 +30,7 @@ export default async function Promos() {
         <input name="valid_from" type="date" className="input" title="Valido dal" />
         <input name="valid_to" type="date" className="input" title="Valido fino al" />
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="active" defaultChecked /> attivo</label>
-        <button className="btn-primary sm:col-start-6">Salva</button>
-      </form>
+      </SaveForm>
     </div>
   );
 }

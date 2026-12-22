@@ -1,3 +1,7 @@
+import { SaveForm } from "@/components/admin/SaveForm";
+import { LogoUploader } from "@/components/admin/LogoUploader";
+import { BUILT_IN_LOGO } from "@/components/site/SiteLogo";
+import { hasSupabase } from "@/lib/supabase/env";
 import { adminSettings } from "@/lib/admin-data";
 import { saveSettings } from "../actions";
 
@@ -5,14 +9,20 @@ export default async function Settings() {
   const s = await adminSettings();
   const comuni = ["Savona", "Albisola Superiore", "Albissola Marina"] as const;
   return (
-    <form action={saveSettings} className="space-y-6">
+    <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Impostazioni del sito</h1>
+      <section className="card space-y-3 p-5">
+        <h2 className="font-semibold">Logo</h2>
+        <LogoUploader src={(s.site.logo ?? BUILT_IN_LOGO).url} custom={!!s.site.logo} demo={!hasSupabase()} />
+        <p className="text-sm text-muted">Meglio un PNG con lo sfondo trasparente.</p>
+      </section>
+      <SaveForm action={saveSettings} className="space-y-6">
       <section className="card grid gap-4 p-5 sm:grid-cols-2">
         <label><span className="label">Nome azienda</span><input name="company_name" defaultValue={s.company_name} className="input" /></label>
         <label><span className="label">P.IVA (quando c&apos;è)</span><input name="company_vat" defaultValue={s.company_vat ?? ""} className="input" /></label>
         <label><span className="label">Email pubblica</span><input name="contact_email" type="email" required defaultValue={s.contact_email} className="input" /></label>
         <label><span className="label">Email dove arrivano le richieste</span><input name="notify_email" type="email" defaultValue={s.notify_email ?? ""} className="input" /></label>
-        <label><span className="label">WhatsApp (formato +39…)</span><input name="whatsapp" defaultValue={s.whatsapp ?? ""} className="input" /></label>
+        <label><span className="label">WhatsApp per gli ospiti</span><input name="whatsapp" type="tel" placeholder="+39 333 1234567" defaultValue={s.whatsapp ?? ""} className="input" /></label>
         <label><span className="label">Telefono</span><input name="phone" defaultValue={s.phone ?? ""} className="input" /></label>
         <label><span className="label">Quanto costa meno che su Booking (%)</span><input name="direct_discount" inputMode="decimal" defaultValue={s.direct_discount_bps / 100} className="input" /></label>
       </section>
@@ -32,7 +42,7 @@ export default async function Settings() {
           );
         })}
       </section>
-      <button className="btn-primary">Salva</button>
-    </form>
+      </SaveForm>
+    </div>
   );
 }

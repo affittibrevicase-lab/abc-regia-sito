@@ -1,3 +1,4 @@
+import { SaveForm } from "./SaveForm";
 import { AMENITY_LABEL, LANGS } from "@/lib/i18n";
 import type { AdminListing } from "@/lib/admin-data";
 import { saveListing } from "@/app/(admin)/admin/actions";
@@ -12,7 +13,7 @@ const F = ({ label, children, wide }: { label: string; children: React.ReactNode
 export function ListingForm({ l }: { l: AdminListing | null }) {
   const v = (n: number | null | undefined, div = 1) => (n == null ? "" : String(n / div));
   return (
-    <form action={saveListing.bind(null, l?.id ?? null)} className="card space-y-6 p-5">
+    <SaveForm action={saveListing.bind(null, l?.id ?? null)} className="card space-y-6 p-5">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <F label="Nome"><input name="name" required defaultValue={l?.name} className="input" /></F>
         <F label="Indirizzo web (slug)"><input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" defaultValue={l?.slug} className="input" placeholder="casa-balbi" /></F>
@@ -80,7 +81,6 @@ export function ListingForm({ l }: { l: AdminListing | null }) {
           </div>
         </div>
       ))}
-      <button className="btn-primary">Salva</button>
-    </form>
+    </SaveForm>
   );
 }

@@ -6,7 +6,8 @@ import { AMENITY_LABEL, LANGS, isLang, t, tx } from "@/lib/i18n";
 import { isValidDay, todayRome } from "@/lib/dates";
 import { Gallery } from "@/components/site/Gallery";
 import { BookBar } from "@/components/site/BookBar";
-import { copy } from "@/lib/copy";
+import { getClub } from "@/lib/club";
+import { clubCopy, copy } from "@/lib/copy";
 import { bedroomsLabel, guestsLabel, seaLabel } from "@/lib/facts";
 import { eur } from "@/lib/pricing";
 import { BookingWidget } from "@/components/site/BookingWidget";
@@ -54,6 +55,7 @@ export default async function ListingPage({ params, searchParams }: PageProps<"/
   const c = copy(lang);
   // Links from a guest's postcard carry the friend code and who sent it.
   const friend = one("da")?.trim().slice(0, 40);
+  const club = friend ? await getClub() : null;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
@@ -104,7 +106,7 @@ export default async function ListingPage({ params, searchParams }: PageProps<"/
         {listing.sqm != null && <span className="chip">{listing.sqm} m²</span>}
       </div>
 
-      {friend && <p className="mt-4 bg-sun p-4 font-semibold break-words">{c.c_welcome.replace("{n}", friend)}</p>}
+      {friend && club && <p className="mt-4 bg-sun p-4 font-semibold break-words">{clubCopy(lang, club).c_welcome.replace("{n}", friend)}</p>}
 
       <div className="mt-5">
         <Gallery photos={listing.photos} name={listing.name} allLabel={d.show_all_photos} />
