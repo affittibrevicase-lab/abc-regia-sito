@@ -29,9 +29,9 @@ export default async function LongStay({ params }: PageProps<"/[lang]/affitti-lu
   const view = picture && windowView(picture);
   return (
     <div className="facade facade-evening">
-      <section className="mx-auto grid max-w-6xl gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <section className="mx-auto grid max-w-7xl gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
         <div>
-          <h1 className="text-[42px] leading-none text-balance sm:text-6xl">{c.l_title}</h1>
+          <h1 className="text-5xl leading-[0.95] text-balance sm:text-6xl">{c.l_title}</h1>
           <p className="mt-4 mb-7 max-w-lg text-[17px]">{c.l_sub}</p>
           <LongStayForm lang={lang} d={d} c={c} months={longStayMonths(todayRome())} homes={listings.map((l) => ({ slug: l.slug, name: l.name }))} />
         </div>
@@ -41,7 +41,7 @@ export default async function LongStay({ params }: PageProps<"/[lang]/affitti-lu
         )}
       </section>
       <section className="bg-sun text-ink">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-3">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-3">
           {[[c.l_f1_t, c.l_f1], [c.l_f2_t, c.l_f2], [c.l_f3_t, c.l_f3]].map(([title, text]) => (
             <div key={title}>
               <h2 className="text-3xl leading-tight">{title}</h2>
@@ -50,7 +50,7 @@ export default async function LongStay({ params }: PageProps<"/[lang]/affitti-lu
           ))}
         </div>
       </section>
-      <section className="mx-auto max-w-6xl px-4 py-14">
+      <section className="mx-auto max-w-7xl px-4 py-14">
         <h2 className="text-4xl">{c.l_homes}</h2>
         <p className="mt-2">{c.l_homes_note}</p>
         <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

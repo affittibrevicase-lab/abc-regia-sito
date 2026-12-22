@@ -78,7 +78,7 @@ export function LongStayForm({ lang, d, c, months, homes }: Props) {
               aria-label={label(i, lang)}
               // First tap picks a month, a later second tap closes the period, a third starts again.
               onClick={() => setRange(a === b && i > a ? [a, i] : [i, i])}
-              className={`min-h-16 font-semibold capitalize ${on ? "bg-sun text-ink" : "bg-white/15 text-cream hover:bg-white/25"}`}
+              className={`min-h-16 font-semibold capitalize ${on ? "bg-sun text-ink" : "bg-white/20 text-cream hover:bg-white/30"}`}
             >
               {m.endsWith("-09") && <span className="block text-[13px] font-normal normal-case">{c.l_mid}</span>}
               {monthLabel(m, lang, "short")}
@@ -100,7 +100,7 @@ export function LongStayForm({ lang, d, c, months, homes }: Props) {
                 type="button"
                 aria-pressed={reason === i}
                 onClick={() => setReason(i)}
-                className={`min-h-11 border-2 border-brand px-4 ${reason === i ? "bg-brand text-white" : "text-ink"}`}
+                className={`min-h-11 border-2 border-sea px-4 ${reason === i ? "bg-sea text-white" : "text-ink"}`}
               >
                 {r}
               </button>
@@ -138,7 +138,7 @@ export function LongStayForm({ lang, d, c, months, homes }: Props) {
           <a href={`/${lang}/privacy`} target="_blank" className="underline">{d.privacy_ok}</a>
         </label>
         {state === "error" && <p className="text-sm text-g-red">{d.err_generic}</p>}
-        <button className="btn-primary min-h-13" disabled={state === "sending"}>{state === "sending" ? d.sending : c.ask_price}</button>
+        <button className="btn min-h-13 bg-sun text-ink hover:bg-[#ffd14f]" disabled={state === "sending"}>{state === "sending" ? d.sending : c.ask_price}</button>
       </div>
     </form>
   );

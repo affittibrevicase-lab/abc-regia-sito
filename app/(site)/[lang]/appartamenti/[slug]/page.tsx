@@ -55,7 +55,7 @@ export default async function ListingPage({ params, searchParams }: PageProps<"/
   const friend = one("da")?.trim().slice(0, 40);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto max-w-7xl px-4 py-8">
       <JsonLd
         data={{
           "@context": "https://schema.org",

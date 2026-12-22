@@ -29,7 +29,7 @@ export default async function PlacePage({ params }: PageProps<"/[lang]/luoghi/[p
   const d = t(lang);
   const listings = (await getListings()).filter((l) => l.comune === p.comune);
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10">
+    <div className="mx-auto max-w-7xl px-4 py-10">
       <h1 className="text-3xl font-bold">
         {TITLE[lang]} {p.name}
       </h1>

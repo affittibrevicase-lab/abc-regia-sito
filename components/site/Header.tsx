@@ -18,7 +18,7 @@ export function Header({ lang }: { lang: Lang }) {
   ];
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-cream">
-      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
+      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
         <Link href={`/${lang}`} aria-label="ABC Regia">
           <Logo />
         </Link>
