@@ -2,12 +2,13 @@ import Link from "next/link";
 import { adminBlocks, adminListings, type Block } from "@/lib/admin-data";
 import { addDays, todayRome } from "@/lib/dates";
 import { addBlock, deleteBlock, syncNow } from "../actions";
+import { parseImportUrls, portalOf } from "@/lib/portals";
 import { CalendarGrid } from "@/components/admin/CalendarGrid";
 import { hasSupabase } from "@/lib/supabase/env";
 import { syncIfStale } from "@/lib/ical-sync";
 
 const COLORS: Record<string, string> = { booking: "bg-g-blue", diretta: "bg-g-green", manuale: "bg-muted", ical: "bg-g-yellow" };
-const LABEL: Record<string, string> = { booking: "Booking", diretta: "Diretta", manuale: "Bloccato", ical: "iCal" };
+const LABEL: Record<string, string> = { booking: "Booking", diretta: "Diretta", manuale: "Bloccato", ical: "Altri portali" };
 
 export default async function CalendarPage({ searchParams }: PageProps<"/admin/calendario">) {
   const sp = await searchParams;
@@ -26,7 +27,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/admin/c
         <h1 className="text-2xl font-semibold">Calendario</h1>
         <Link className="btn-ghost px-3 py-1" href={`/admin/calendario?da=${addDays(start, -28)}`}>◀ 4 sett.</Link>
         <Link className="btn-ghost px-3 py-1" href={`/admin/calendario?da=${addDays(start, 28)}`}>4 sett. ▶</Link>
-        <form action={syncNow} className="ml-auto"><button className="btn-primary">↻ Aggiorna da Booking ora</button></form>
+        <form action={syncNow} className="ml-auto"><button className="btn-primary">↻ Aggiorna dai portali ora</button></form>
       </div>
       <div className="flex gap-3 text-xs">
         {Object.entries(LABEL).map(([k, v]) => <span key={k} className="flex items-center gap-1"><span className={`h-3 w-3 rounded ${COLORS[k]}`} />{v}</span>)}
@@ -34,7 +35,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/admin/c
       <CalendarGrid listings={listings.map((l) => ({ id: l.id, name: l.name }))} days={days} blocks={Object.values(blocks).flat()} demo={!hasSupabase()} />
 
       <div className="card divide-y divide-line text-sm">
-        <p className="p-3 font-medium">Collegamento con Booking (iCal)</p>
+        <p className="p-3 font-medium">Collegamento con i portali (iCal)</p>
         {listings.map((l) => (
           <div key={l.id} className="flex flex-wrap items-center gap-2 p-3">
             <b className="min-w-40">{l.name}</b>
@@ -43,11 +44,11 @@ export default async function CalendarPage({ searchParams }: PageProps<"/admin/c
             ) : l.ical_last_error ? (
               <span className="text-g-red">errore: {l.ical_last_error}</span>
             ) : (
-              <span className="text-g-green">✓ letto {l.ical_last_sync ? new Date(l.ical_last_sync).toLocaleString("it-IT", { timeZone: "Europe/Rome", dateStyle: "short", timeStyle: "short" }) : "—"}</span>
+              <span className="text-g-green">✓ {parseImportUrls(l.ical_import_url).map((u) => portalOf(u).label).join(", ")} · letto {l.ical_last_sync ? new Date(l.ical_last_sync).toLocaleString("it-IT", { timeZone: "Europe/Rome", dateStyle: "short", timeStyle: "short" }) : "—"}</span>
             )}
           </div>
         ))}
-        <p className="p-3 text-xs text-muted">Le prenotazioni di Booking si aggiornano da sole ogni 15 minuti circa (quando qualcuno apre il sito o questa pagina) e con il pulsante qui sopra.</p>
+        <p className="p-3 text-xs text-muted">Le prenotazioni dei portali si aggiornano da sole ogni 15 minuti circa (quando qualcuno apre il sito o questa pagina) e con il pulsante qui sopra.</p>
       </div>
 
       <form action={async (f: FormData) => { "use server"; await addBlock(String(f.get("listing_id")), f); }} className="card grid gap-2 p-4 sm:grid-cols-7">
@@ -69,7 +70,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/admin/c
             <b>{b.name}</b>
             <span>{b.start_date.split("-").reverse().join("/")} → {b.end_date.split("-").reverse().join("/")}</span>
             <span className="text-muted">{LABEL[b.source]} {b.guest_name ?? b.note ?? ""}</span>
-            {b.source !== "booking" && <form action={deleteBlock.bind(null, b.id)} className="ml-auto"><button className="text-g-red">Elimina</button></form>}
+            {(b.source === "manuale" || b.source === "diretta") && <form action={deleteBlock.bind(null, b.id)} className="ml-auto"><button className="text-g-red">Elimina</button></form>}
           </div>
         ))}
       </div>

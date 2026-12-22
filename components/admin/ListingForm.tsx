@@ -46,8 +46,8 @@ export function ListingForm({ l }: { l: AdminListing | null }) {
         <F label="Ordine in lista"><input name="sort_order" type="number" defaultValue={l?.sort_order ?? 0} className="input" /></F>
         <F label="Video verticale (link https .mp4)"><input name="video_url" defaultValue={l?.video_url ?? ""} className="input" /></F>
         <F label="Link annuncio Booking" wide><input name="booking_url" defaultValue={l?.booking_url ?? ""} className="input" /></F>
-        <F label="iCal di Booking (Extranet → Tariffe e disponibilità → Sincronizza calendari → Esporta)" wide>
-          <input name="ical_import_url" defaultValue={l?.ical_import_url ?? ""} className="input" placeholder="https://admin.booking.com/hotel/hoteladmin/ical.html?t=…" />
+        <F label="Calendari dei portali (iCal): un link per riga — Booking, Airbnb, ecc." wide>
+          <textarea name="ical_import_url" rows={3} defaultValue={(l?.ical_import_url ?? "").split(/\s+/).join("\n")} className="input font-mono text-xs" placeholder={"https://admin.booking.com/hotel/hoteladmin/ical.html?t=…\nhttps://www.airbnb.it/calendar/ical/….ics?s=…"} />
         </F>
       </div>
 

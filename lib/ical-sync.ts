@@ -2,36 +2,57 @@ import "server-only";
 import { serviceClient } from "./supabase/admin";
 import { parseIcal } from "./ical";
 import { addDays, todayRome } from "./dates";
+import { blockSource, parseImportUrls, portalOf } from "./portals";
 
-/** Imports the Booking.com iCal of every listing that has one: replaces the 'booking' blocks with the feed. */
+/**
+ * Imports the iCal of every portal of every listing (Booking.com, Airbnb, ...): for each portal it replaces
+ * that portal's blocks with the feed. A failing feed keeps its previous blocks (dates stay closed).
+ */
 export async function syncAllIcal() {
   const db = serviceClient();
   const { data: listings, error } = await db.from("sito_listings").select("id,name,ical_import_url").not("ical_import_url", "is", null);
   if (error) throw error;
-  const report: { name: string; events?: number; error?: string }[] = [];
+  const report: { name: string; portal: string; events?: number; error?: string }[] = [];
+  const from = addDays(todayRome(), -30);
   for (const l of listings ?? []) {
-    try {
-      const res = await fetch(l.ical_import_url!, { cache: "no-store", headers: { "User-Agent": "ABC-Regia-calendar-sync" }, signal: AbortSignal.timeout(20000) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const text = await res.text();
-      if (!text.includes("BEGIN:VCALENDAR")) throw new Error("not an iCal feed");
-      const from = addDays(todayRome(), -30);
-      const events = parseIcal(text).filter((e) => e.end_date > from);
-      const { error: delErr } = await db.from("sito_blocks").delete().eq("listing_id", l.id).eq("source", "booking");
-      if (delErr) throw delErr;
-      if (events.length) {
-        const { error: insErr } = await db.from("sito_blocks").insert(
-          events.map((e) => ({ listing_id: l.id, start_date: e.start_date, end_date: e.end_date, source: "booking", external_uid: e.uid, note: e.summary || null })),
-        );
-        if (insErr) throw insErr;
+    const errors: string[] = [];
+    for (const url of parseImportUrls(l.ical_import_url)) {
+      const p = portalOf(url);
+      try {
+        const res = await fetch(url, { cache: "no-store", headers: { "User-Agent": "ABC-Regia-calendar-sync" }, signal: AbortSignal.timeout(20000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        if (!text.includes("BEGIN:VCALENDAR")) throw new Error("non è un calendario iCal");
+        const events = parseIcal(text).filter((e) => e.end_date > from);
+        const source = blockSource(p.key);
+        let del = db.from("sito_blocks").delete().eq("listing_id", l.id).eq("source", source);
+        if (source === "ical") del = del.like("external_uid", `${p.key}:%`);
+        const { error: delErr } = await del;
+        if (delErr) throw delErr;
+        if (events.length) {
+          const { error: insErr } = await db.from("sito_blocks").insert(
+            events.map((e) => ({
+              listing_id: l.id,
+              start_date: e.start_date,
+              end_date: e.end_date,
+              source,
+              external_uid: source === "ical" ? `${p.key}:${e.uid}` : e.uid,
+              note: [p.label, e.summary].filter(Boolean).join(" · ").slice(0, 200) || null,
+            })),
+          );
+          if (insErr) throw insErr;
+        }
+        report.push({ name: l.name, portal: p.label, events: events.length });
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        errors.push(`${p.label}: ${msg}`);
+        report.push({ name: l.name, portal: p.label, error: msg });
       }
-      await db.from("sito_listings").update({ ical_last_sync: new Date().toISOString(), ical_last_error: null }).eq("id", l.id);
-      report.push({ name: l.name, events: events.length });
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      await db.from("sito_listings").update({ ical_last_error: msg.slice(0, 300) }).eq("id", l.id);
-      report.push({ name: l.name, error: msg });
     }
+    await db
+      .from("sito_listings")
+      .update({ ical_last_sync: new Date().toISOString(), ical_last_error: errors.length ? errors.join("; ").slice(0, 300) : null })
+      .eq("id", l.id);
   }
   return report;
 }

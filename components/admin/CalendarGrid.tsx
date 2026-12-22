@@ -5,7 +5,7 @@ import type { Block } from "@/lib/admin-data";
 import { addDays } from "@/lib/dates";
 
 const COLORS: Record<string, string> = { booking: "bg-g-blue", diretta: "bg-g-green", manuale: "bg-muted", ical: "bg-g-yellow" };
-const LABEL: Record<string, string> = { booking: "Booking", diretta: "Diretta", manuale: "Bloccato", ical: "iCal" };
+const LABEL: Record<string, string> = { booking: "Booking", diretta: "Diretta", manuale: "Bloccato", ical: "Altri portali" };
 const it = (d: string) => d.split("-").reverse().join("/");
 const nights = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
@@ -125,8 +125,8 @@ export function CalendarGrid({ listings, days, blocks, demo }: { listings: { id:
           <b>{name(open.listing_id)}</b>
           <span>{it(open.start_date)} → {it(open.end_date)} ({nights(open.start_date, open.end_date)} notti)</span>
           <span className="text-muted">{LABEL[open.source]} {open.guest_name ?? open.note ?? ""}</span>
-          {open.source === "booking" ? (
-            <span className="text-muted">Prenotazione di Booking: si modifica solo su Booking.</span>
+          {open.source === "booking" || open.source === "ical" ? (
+            <span className="text-muted">Prenotazione da un portale: si modifica solo sul portale.</span>
           ) : (
             <button className="ml-auto text-g-red" disabled={pending} onClick={() => remove(open.id)}>{pending ? "…" : "Elimina"}</button>
           )}

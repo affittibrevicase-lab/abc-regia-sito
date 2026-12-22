@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
 import { isValidDay } from "@/lib/dates";
+import { parseImportUrls } from "@/lib/portals";
 import { syncAllIcal } from "@/lib/ical-sync";
 
 const str = (f: FormData, k: string) => {
@@ -59,7 +60,7 @@ export async function saveListing(id: string | null, f: FormData) {
     checkout_time: str(f, "checkout_time") ?? "10:00",
     video_url: str(f, "video_url"),
     booking_url: str(f, "booking_url"),
-    ical_import_url: str(f, "ical_import_url"),
+    ical_import_url: parseImportUrls(str(f, "ical_import_url")).join("\n") || null,
     sort_order: int(f, "sort_order") ?? 0,
   };
   if (id) {
@@ -152,7 +153,7 @@ export async function addBlock(listingId: string, f: FormData) {
 
 export async function deleteBlock(id: string) {
   const c = await db();
-  await c.from("sito_blocks").delete().eq("id", id).neq("source", "booking");
+  await c.from("sito_blocks").delete().eq("id", id).in("source", ["manuale", "diretta"]);
   done([`/admin/calendario`]);
 }
 

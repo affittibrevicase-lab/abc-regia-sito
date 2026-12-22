@@ -5,6 +5,7 @@ import { ListingForm } from "@/components/admin/ListingForm";
 import { PhotoUploader } from "@/components/admin/PhotoUploader";
 import { eur } from "@/lib/pricing";
 import { hasSupabase } from "@/lib/supabase/env";
+import { parseImportUrls, portalLabel, portalOf } from "@/lib/portals";
 import { SITE_URL } from "@/lib/site";
 import { addPhotoUrlsForm, addSeasonPrice, deletePhoto, deleteSeasonPrice, movePhoto } from "../../actions";
 
@@ -77,17 +78,25 @@ export default async function EditHouse({ params }: PageProps<"/admin/case/[id]"
         </form>
       </section>
 
-      <section id="ical" className="card space-y-2 p-5 text-sm">
-        <h2 className="text-lg font-semibold">Sincronizzazione con Booking</h2>
+      <section id="ical" className="card space-y-3 p-5 text-sm">
+        <h2 className="text-lg font-semibold">Sincronizzazione con i portali</h2>
         <p>
-          <b>1. Booking → sito:</b> incolla sopra il link iCal esportato da Booking. Il sito lo legge ogni 15 minuti.
+          <b>1. Portale → sito:</b> incolla sopra, nel riquadro «Calendari dei portali», il link iCal esportato da ogni portale (uno per riga). Il sito li legge da solo ogni 15 minuti circa.
           {l.ical_last_sync && <> Ultima lettura: {new Date(l.ical_last_sync).toLocaleString("it-IT", { timeZone: "Europe/Rome" })}.</>}
           {l.ical_last_error && <span className="text-g-red"> Errore: {l.ical_last_error}</span>}
         </p>
-        <p>
-          <b>2. Sito → Booking:</b> in Booking (Sincronizza calendari → Importa) incolla questo link:
-        </p>
-        <code className="block rounded-lg bg-soft p-2 break-all">{l.ical_export_token ? `${SITE_URL}/api/ical/${l.ical_export_token}` : "(disponibile dopo il collegamento a Supabase)"}</code>
+        {parseImportUrls(l.ical_import_url).length > 0 && (
+          <ul className="list-disc pl-5">
+            {parseImportUrls(l.ical_import_url).map((u) => <li key={u}>{portalOf(u).label}</li>)}
+          </ul>
+        )}
+        <p><b>2. Sito → portale:</b> nel portale (Booking: Sincronizza calendari → Importa calendario) incolla il link per quel portale:</p>
+        {["booking", "airbnb", "vrbo", "altro"].map((k) => (
+          <div key={k}>
+            <p className="text-xs text-muted">{portalLabel(k)}</p>
+            <code className="block rounded-lg bg-soft p-2 break-all">{l.ical_export_token ? `${SITE_URL}/api/ical/${l.ical_export_token}?per=${k}` : "(disponibile dopo il collegamento a Supabase)"}</code>
+          </div>
+        ))}
       </section>
     </div>
   );
