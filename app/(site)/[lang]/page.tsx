@@ -5,6 +5,7 @@ import { FAQ, PLACES, isLang, t, tx } from "@/lib/i18n";
 import { WindowsHero } from "@/components/site/WindowsHero";
 import { ListingCard, minPrice } from "@/components/site/ListingCard";
 import { copy } from "@/lib/copy";
+import { bedroomsLabel, guestsLabel, seaLabel } from "@/lib/facts";
 import { todayRome } from "@/lib/dates";
 import { eur } from "@/lib/pricing";
 import { defaultSeason } from "@/lib/season";
@@ -36,11 +37,9 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       name: l.name,
       comune: l.comune,
       summary: tx(l.summary, lang),
-      facts: [
-        `${l.max_guests} ${d.guests}`,
-        l.bedrooms != null && `${l.bedrooms} ${d.bedrooms}`,
-        l.sea_distance_m != null ? `${l.sea_distance_m} m ${d.sea}` : l.sqm != null && `${l.sqm} m²`,
-      ].filter((f): f is string => !!f),
+      sea: seaLabel(l, lang),
+      guests: guestsLabel(l, lang),
+      rooms: bedroomsLabel(l, lang),
       price: `${d.from_night} ${eur(minPrice(l), lang)} / ${d.per_night}`,
       view: tx(v.label, lang),
       url: v.url,
@@ -74,7 +73,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       <WindowsHero lang={lang} c={c} homes={homes} season={defaultSeason(todayRome())} search={<SearchBar lang={lang} d={d} />} />
 
-      <section className="bg-sea text-white">
+      <section className="lapping text-white">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-3">
           {[
             [d.why_1_t, d.why_1],
@@ -122,12 +121,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
       </section>
 
-      <section className="bg-sun">
+      <section className="plaster">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-14 sm:grid-cols-2">
           <div>
             <h2 className="text-4xl leading-tight sm:text-5xl">{c.club_title}</h2>
             <p className="mt-3 max-w-lg">{c.club_text}</p>
-            <Link href={`/${lang}/amici`} className="btn-primary mt-6 min-h-12">{c.club_btn}</Link>
+            <Link href={`/${lang}/amici`} className="btn mt-6 min-h-12 bg-sun text-ink hover:bg-[#ffd14f]">{c.club_btn}</Link>
           </div>
           {facade && (
             // eslint-disable-next-line @next/next/no-img-element
