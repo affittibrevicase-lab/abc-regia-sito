@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "../Logo";
+import { SiteLogo } from "./SiteLogo";
 import { t } from "@/lib/i18n";
 import type { Lang, SiteSettings } from "@/lib/types";
 
@@ -9,7 +9,7 @@ export function Footer({ lang, settings }: { lang: Lang; settings: SiteSettings 
     <footer className="mt-20 border-t border-line bg-soft">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-3">
         <div>
-          <Logo />
+          <SiteLogo className="h-28" />
           <p className="mt-2 text-sm text-muted">Savona · Albisola Superiore · Liguria</p>
         </div>
         <div className="text-sm">
