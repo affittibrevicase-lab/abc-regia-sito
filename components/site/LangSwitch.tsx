@@ -7,7 +7,7 @@ import type { Lang } from "@/lib/types";
 export function LangSwitch({ lang }: { lang: Lang }) {
   const rest = usePathname().replace(/^\/[a-z]{2}(?=\/|$)/, "");
   return (
-    <div className="ml-auto flex items-center gap-1 text-sm">
+    <div className="flex items-center text-sm font-medium lg:ml-2">
       {LANGS.map((l) => (
         // A plain link: the whole document changes language, and the click can carry the current query.
         <a
@@ -17,7 +17,7 @@ export function LangSwitch({ lang }: { lang: Lang }) {
           onClick={(e) => {
             e.currentTarget.href = `/${l}${rest}${window.location.search}`;
           }}
-          className={`flex min-h-9 items-center px-2.5 ${l === lang ? "bg-brand text-white" : "text-muted hover:bg-soft"}`}
+          className={`flex min-h-11 min-w-10 items-center justify-center rounded-lg ${l === lang ? "bg-tint text-brand" : "text-muted hover:bg-soft"}`}
         >
           {LANG_LABEL[l]}
         </a>

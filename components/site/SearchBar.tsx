@@ -1,41 +1,73 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { Icon } from "./Icon";
+import { addDays, todayRome } from "@/lib/dates";
 import type { Dict } from "@/lib/i18n";
 import type { Lang } from "@/lib/types";
 
-export function SearchBar({ lang, d, initial }: { lang: Lang; d: Dict; initial?: { checkin?: string; checkout?: string; guests?: string; comune?: string } }) {
+type Initial = { checkin?: string; checkout?: string; guests?: string; comune?: string };
+
+export function SearchBar({ lang, d, initial }: { lang: Lang; d: Dict; initial?: Initial }) {
   const router = useRouter();
+  const [pending, start] = useTransition();
   const [checkin, setCheckin] = useState(initial?.checkin ?? "");
   const [checkout, setCheckout] = useState(initial?.checkout ?? "");
   const [guests, setGuests] = useState(initial?.guests ?? "2");
-  const today = new Date().toISOString().slice(0, 10);
   return (
     <form
-      className="grid gap-3 rounded-3xl bg-white p-3 shadow-xl sm:grid-cols-[1fr_1fr_120px_auto] sm:items-end"
+      className="grid grid-cols-2 gap-3 md:grid-cols-[1fr_1fr_130px_auto] md:items-end"
       onSubmit={(e) => {
         e.preventDefault();
         const q = new URLSearchParams();
         if (checkin) q.set("checkin", checkin);
-        if (checkout) q.set("checkout", checkout);
-        if (guests) q.set("guests", guests);
+        // Only the arrival chosen: look at one night, so the answer still means something.
+        if (checkout || checkin) q.set("checkout", checkout || addDays(checkin, 1));
+        q.set("guests", guests);
         if (initial?.comune) q.set("comune", initial.comune);
-        router.push(`/${lang}/appartamenti?${q}`);
+        start(() => router.push(`/${lang}/appartamenti?${q}`));
       }}
     >
-      <label className="block">
-        <span className="label px-1">{d.search_checkin}</span>
-        <input type="date" className="input" min={today} value={checkin} onChange={(e) => setCheckin(e.target.value)} />
+      <label className="block min-w-0">
+        <span className="label">{d.search_checkin}</span>
+        {/* The first possible day is set when the field is opened: this page is stored ready-made and may be from yesterday. */}
+        <input
+          type="date"
+          className="input"
+          value={checkin}
+          onFocus={(e) => (e.currentTarget.min = todayRome())}
+          onChange={(e) => {
+            setCheckin(e.target.value);
+            if (checkout && checkout <= e.target.value) setCheckout("");
+          }}
+        />
       </label>
-      <label className="block">
-        <span className="label px-1">{d.search_checkout}</span>
-        <input type="date" className="input" min={checkin || today} value={checkout} onChange={(e) => setCheckout(e.target.value)} />
+      <label className="block min-w-0">
+        <span className="label">{d.search_checkout}</span>
+        <input
+          type="date"
+          className="input"
+          value={checkout}
+          onFocus={(e) => (e.currentTarget.min = addDays(checkin || todayRome(), 1))}
+          onChange={(e) => setCheckout(e.target.value)}
+        />
       </label>
-      <label className="block">
-        <span className="label px-1">{d.search_guests}</span>
-        <input type="number" min={1} max={12} className="input" value={guests} onChange={(e) => setGuests(e.target.value)} />
+      <label className="block min-w-0">
+        <span className="label">{d.search_guests}</span>
+        <select className="input" value={guests} onChange={(e) => setGuests(e.target.value)}>
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+            <option key={n}>{n}</option>
+          ))}
+        </select>
       </label>
-      <button className="btn-primary h-[46px]">{d.search_btn}</button>
+      <button className="btn-primary self-end px-6" disabled={pending}>
+        {pending ? <Spinner /> : <Icon name="arrow" className="hidden h-5 w-5 md:block" />}
+        {d.search_btn}
+      </button>
     </form>
   );
+}
+
+export function Spinner() {
+  return <span aria-hidden className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />;
 }

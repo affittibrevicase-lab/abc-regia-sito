@@ -1,23 +1,28 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getBusy, getListing, getListings, getSettings } from "@/lib/data";
+import { getListing, getListings, getSettings } from "@/lib/data";
 import { AMENITY_LABEL, LANGS, isLang, t, tx } from "@/lib/i18n";
-import { isValidDay, todayRome } from "@/lib/dates";
+import { CardGrid } from "@/components/site/ApartmentsList";
 import { Gallery } from "@/components/site/Gallery";
 import { BookBar } from "@/components/site/BookBar";
+import { Icon } from "@/components/site/Icon";
 import { getClub } from "@/lib/club";
 import { clubCopy, copy } from "@/lib/copy";
+import { photosCoverFirst } from "@/lib/covers";
 import { bedroomsLabel, guestsLabel, seaLabel } from "@/lib/facts";
-import { eur } from "@/lib/pricing";
+import { eur, type Bookable } from "@/lib/pricing";
 import { BookingWidget } from "@/components/site/BookingWidget";
-import { ListingCard, minPrice } from "@/components/site/ListingCard";
+import { cardData, minPrice } from "@/components/site/ListingCard";
 import { JsonLd } from "@/components/JsonLd";
+import { isWinterHome } from "@/lib/site-config";
 import { SITE_URL } from "@/lib/site";
 import { alternates } from "@/lib/seo";
-import { after } from "next/server";
-import { syncIfStale } from "@/lib/ical-sync";
-import { hasSupabase } from "@/lib/supabase/env";
+import type { Listing } from "@/lib/types";
+
+// Stored ready-made, so a tap on a card opens it at once. Busy dates are read fresh by the booking form.
+export const revalidate = 300;
 
 export async function generateStaticParams() {
   const listings = await getListings();
@@ -37,28 +42,29 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/appartamen
   };
 }
 
-export default async function ListingPage({ params, searchParams }: PageProps<"/[lang]/appartamenti/[slug]">) {
+export default async function ListingPage({ params }: PageProps<"/[lang]/appartamenti/[slug]">) {
   const { lang, slug } = await params;
   if (!isLang(lang)) notFound();
-  const listing = await getListing(slug);
+  const [all, settings, club] = await Promise.all([getListings(), getSettings(), getClub()]);
+  const listing = all.find((l) => l.slug === slug);
   if (!listing) notFound();
-  // Keep Booking dates fresh: re-read the calendars in the background if older than 15 min.
-  if (hasSupabase()) after(() => syncIfStale(15));
   const d = t(lang);
-  const sp = await searchParams;
-  const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
-  const [settings, busy, all] = await Promise.all([getSettings(), getBusy(listing.id), getListings()]);
-  const others = all.filter((l) => l.id !== listing.id).slice(0, 3);
-  const ci = one("checkin");
-  const co = one("checkout");
-  const url = `${SITE_URL}/${lang}/appartamenti/${slug}`;
   const c = copy(lang);
-  // Links from a guest's postcard carry the friend code and who sent it.
-  const friend = one("da")?.trim().slice(0, 40);
-  const club = friend ? await getClub() : null;
+  const { site } = settings;
+  const others = all.filter((l) => l.id !== listing.id).slice(0, 3);
+  const url = `${SITE_URL}/${lang}/appartamenti/${slug}`;
+  const description = tx(listing.description, lang) || tx(listing.summary, lang);
+  // Some addresses already name the town.
+  const where = listing.address?.includes(listing.comune) ? listing.address : [listing.address, listing.comune].filter(Boolean).join(", ");
+  const facts = [
+    ["waves", seaLabel(listing, lang)],
+    ["users", guestsLabel(listing, lang)],
+    ["bed", bedroomsLabel(listing, lang)],
+    ["area", listing.sqm != null ? `${listing.sqm} m²` : null],
+  ] as const;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <div className="mx-auto max-w-6xl md:px-4 md:py-8">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -92,96 +98,94 @@ export default async function ListingPage({ params, searchParams }: PageProps<"/
           brand: { "@type": "Brand", name: "ABC Regia" },
         }}
       />
-      <nav className="mb-3 text-sm text-muted">
-        <Link href={`/${lang}/appartamenti`} className="hover:text-brand">{d.nav_apartments}</Link> ·{" "}
-        <Link href={`/${lang}/luoghi/${listing.comune === "Savona" ? "savona" : "albisola-superiore"}`} className="hover:text-brand">
-          {listing.comune}
-        </Link>
-      </nav>
-      <h1 className="text-2xl font-bold sm:text-3xl">{tx(listing.title, lang) || listing.name}</h1>
-      <div className="mt-2 flex flex-wrap gap-1.5 text-sm text-muted">
-        {seaLabel(listing, lang) && <span className="chip">{seaLabel(listing, lang)}</span>}
-        <span className="chip">{guestsLabel(listing, lang)}</span>
-        {listing.bedrooms != null && <span className="chip">{bedroomsLabel(listing, lang)}</span>}
-        {listing.sqm != null && <span className="chip">{listing.sqm} m²</span>}
-      </div>
+      <Gallery photos={photosCoverFirst(listing, site)} name={listing.name} labels={{ all: d.show_all_photos, prev: c.prev, next: c.next, close: c.close }} />
 
-      {friend && club && <p className="mt-4 bg-sun p-4 font-semibold break-words">{clubCopy(lang, club).c_welcome.replace("{n}", friend)}</p>}
-
-      <div className="mt-5">
-        <Gallery photos={listing.photos} name={listing.name} allLabel={d.show_all_photos} />
-      </div>
-
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_440px]">
-        <div className="space-y-8">
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-10 px-4 md:mt-8 md:px-0 lg:grid-cols-[minmax(0,1fr)_420px] lg:grid-rows-[auto_1fr]">
+        <div className="space-y-9">
           <section>
-            <h2 className="text-xl font-semibold">{d.overview}</h2>
-            <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{tx(listing.description, lang) || tx(listing.summary, lang)}</p>
-          </section>
-          {listing.video_url && (
-            <section>
-              <video src={listing.video_url} controls playsInline className="mx-auto max-h-[70vh] rounded-2xl" />
-            </section>
-          )}
-          <section>
-            <h2 className="text-xl font-semibold">{d.amenities}</h2>
-            <ul className="mt-3 grid grid-cols-2 gap-2 text-sm">
-              {listing.amenities.map((a) => (
-                <li key={a} className="flex items-center gap-2">
-                  <span className="text-g-green">✓</span> {tx(AMENITY_LABEL[a], lang) || a}
-                </li>
+            <h1 className="text-[1.7rem] leading-tight md:text-4xl">{tx(listing.title, lang) || listing.name}</h1>
+            <p className="mt-3 flex items-center gap-2"><Icon name="pin" className="h-5 w-5 text-red" />{where}</p>
+            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-line py-4 sm:flex sm:flex-wrap sm:gap-x-8">
+              {facts.map(([icon, label]) => label && (
+                <li key={icon} className="flex items-center gap-2 font-medium"><Icon name={icon} className="h-6 w-6 text-brand" />{label}</li>
               ))}
             </ul>
           </section>
+          {description && (
+            <section>
+              <h2 className="text-2xl">{d.overview}</h2>
+              <p className="mt-3 max-w-[68ch] leading-relaxed whitespace-pre-line">{description}</p>
+            </section>
+          )}
+          {listing.video_url && <video src={listing.video_url} controls playsInline preload="none" className="mx-auto max-h-[70vh] rounded-2xl" />}
+          {listing.amenities.length > 0 && (
+            <section>
+              <h2 className="text-2xl">{d.amenities}</h2>
+              <ul className="mt-3 grid gap-x-4 gap-y-3 grid-cols-2">
+                {listing.amenities.map((a) => (
+                  <li key={a} className="flex items-start gap-2">
+                    <Icon name="check" className="mt-0.5 h-5 w-5 text-brand" /> {tx(AMENITY_LABEL[a], lang) || a}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section>
-            <h2 className="text-xl font-semibold">{d.rules}</h2>
-            <p className="mt-3 text-sm text-muted">
-              {d.checkin_from} {listing.checkin_time} · {d.checkout_until} {listing.checkout_time}
-            </p>
-            {tx(listing.house_rules, lang) && <p className="mt-2 text-sm whitespace-pre-line">{tx(listing.house_rules, lang)}</p>}
+            <h2 className="text-2xl">{d.rules}</h2>
+            <p className="mt-3">{d.checkin_from} {listing.checkin_time}. {d.checkout_until} {listing.checkout_time}.</p>
+            {tx(listing.house_rules, lang) && <p className="mt-2 whitespace-pre-line">{tx(listing.house_rules, lang)}</p>}
           </section>
-          <section>
-            <h2 className="text-xl font-semibold">{d.location}</h2>
-            <p className="mt-2 text-sm text-muted">{listing.address ?? listing.comune}</p>
-            <iframe
-              title="map"
-              className="mt-3 h-72 w-full rounded-2xl border border-line"
-              loading="lazy"
-              src={`https://maps.google.com/maps?q=${encodeURIComponent(
-                listing.lat && listing.lng ? `${listing.lat},${listing.lng}` : `${listing.address ?? ""} ${listing.comune}`,
-              )}&z=15&output=embed`}
-            />
-          </section>
-          <p className="text-xs text-muted">
-            {listing.cin && <>{d.cin}: {listing.cin}</>}
-            {listing.citra && <> · {d.citra}: {listing.citra}</>}
-          </p>
         </div>
-        <aside className="lg:sticky lg:top-20 lg:self-start">
-          <BookingWidget
-            lang={lang}
-            d={d}
-            listing={listing}
-            settings={settings}
-            busy={busy}
-            today={todayRome()}
-            initial={{ checkin: isValidDay(ci) ? ci : undefined, checkout: isValidDay(co) ? co : undefined, guests: Number(one("guests")) || undefined, promo: one("codice")?.slice(0, 30).toUpperCase(), invitedBy: friend }}
-          />
+        <aside className="min-w-0 space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div id="prenota" className="scroll-mt-20">
+          <Suspense fallback={<div className="card min-h-[560px] p-5"><h2 className="text-2xl">{d.book_title}</h2></div>}>
+            <BookingWidget
+              lang={lang}
+              d={d}
+              c={c}
+              contacts={{ whatsapp: settings.whatsapp, phone: settings.phone }}
+              welcome={club ? clubCopy(lang, club).c_welcome : null}
+              listing={bookable(listing)}
+              settings={{ tourist_tax: settings.tourist_tax, direct_discount_bps: settings.direct_discount_bps }}
+            />
+          </Suspense>
+          </div>
+          {isWinterHome(site, listing.id) && (
+            <p className="rounded-2xl bg-soft p-5">
+              {c.long_link}{" "}
+              <Link href={`/${lang}/affitti-lunghi?casa=${listing.slug}`} className="inline-flex min-h-11 items-center font-semibold text-brand underline underline-offset-4">{c.long_link_btn}</Link>
+            </p>
+          )}
         </aside>
+        <section>
+          <h2 className="text-2xl">{d.location}</h2>
+          <iframe
+            title={`${d.location}: ${listing.address ?? listing.comune}`}
+            className="mt-3 h-72 w-full rounded-2xl border border-line bg-soft lg:h-96"
+            loading="lazy"
+            src={`https://maps.google.com/maps?q=${encodeURIComponent(
+              listing.lat && listing.lng ? `${listing.lat},${listing.lng}` : `${listing.address ?? ""} ${listing.comune}`,
+            )}&z=15&output=embed`}
+          />
+          <p className="mt-3 text-sm text-muted">
+            {[listing.cin && `${d.cin}: ${listing.cin}`, listing.citra && `${d.citra}: ${listing.citra}`].filter(Boolean).join(", ")}
+          </p>
+        </section>
       </div>
 
-      <BookBar price={`${d.from_night} ${eur(minPrice(listing), lang)} / ${d.per_night}`} label={c.book_bar} leaveRoom={!!settings.whatsapp} />
-
       {others.length > 0 && (
-        <section className="mt-16">
-          <h2 className="text-xl font-semibold">{d.all_apartments}</h2>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {others.map((l) => (
-              <ListingCard key={l.id} listing={l} lang={lang} />
-            ))}
-          </div>
+        <section className="mt-12 px-4 md:px-0">
+          <h2 className="text-2xl">{d.all_apartments}</h2>
+          <CardGrid lang={lang} cards={others.map((l) => cardData(l, lang, site))} below />
         </section>
       )}
+
+      <BookBar price={`${d.from_night} ${eur(minPrice(listing), lang)}`} unit={`/ ${d.per_night}`} label={c.book_bar} callLabel={c.call} phone={settings.phone} />
     </div>
   );
+}
+
+/** Only what the booking form needs reaches the browser: not the calendar links or other internal fields. */
+function bookable({ id, slug, name, comune, max_guests, base_price_cents, cleaning_fee_cents, min_nights, season_prices }: Listing): Bookable {
+  return { id, slug, name, comune, max_guests, base_price_cents, cleaning_fee_cents, min_nights, season_prices };
 }

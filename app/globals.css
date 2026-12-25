@@ -11,121 +11,48 @@
   --color-muted: #5f6368;
   --color-line: #dadce0;
   --color-soft: #f1f3f4;
-  --color-cream: #fffaf0;
-  --color-sun: #ffc21a;
-  --color-sea: #1450c8;
-  --color-night: #14205c;
+  --color-red: #d5281b;
+  --color-red-dark: #ad1d12;
+  --color-tint: #e8f0fe;
   --font-sans: var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-jost), system-ui, sans-serif;
 }
 
-html { scroll-behavior: smooth; }
 body { color: var(--color-ink); background: #fff; }
 
 @utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 font-medium transition disabled:opacity-50; }
 @utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
 @utility btn-ghost { @apply btn border border-line bg-white text-brand hover:bg-soft; }
+@utility btn-red { @apply btn bg-red text-white hover:bg-red-dark; }
 @utility card { @apply rounded-2xl border border-line bg-white; }
 @utility input { @apply w-full rounded-xl border border-line bg-white px-3 py-2.5 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20; }
 @utility label { @apply mb-1 block text-sm font-medium text-muted; }
 @utility chip { @apply inline-flex items-center gap-1 rounded-full bg-soft px-3 py-1 text-sm; }
 
-/* ---------- Public site ("Finestre"): a painted Ligurian house by the sea, green shutters, square corners. The admin panel keeps the base theme. ---------- */
+/* ---------- Public site: white, blue and the red of the abc logo. The admin panel keeps the base theme. ---------- */
 .site {
-  --color-brand: #00734a;
-  --color-brand-dark: #005636;
-  --color-ink: #1f1a17;
-  --color-muted: #5f534c;
-  --color-line: #eadfce;
-  --color-soft: #fff0cf;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
-  --radius-3xl: 0px;
+  --color-brand: #0b57d0;
+  --color-brand-dark: #0a479f;
+  --color-ink: #10203a;
+  --color-muted: #4d5d78;
+  --color-line: #dfe7f3;
+  --color-soft: #f3f7fd;
   --font-sans: var(--font-golos), system-ui, sans-serif;
   font-family: var(--font-sans);
   color: var(--color-ink);
-  background: var(--color-cream);
 }
-.site :is(h1, h2) { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.015em; }
-.site :is(.btn, .btn-primary, .btn-ghost) { border-radius: 0; font-weight: 600; }
-.site :focus-visible { outline: 3px solid var(--color-sun); outline-offset: 2px; }
+.site :is(h1, h2, h3) { font-weight: 700; letter-spacing: -0.015em; text-wrap: balance; }
+.site :is(.btn, .btn-primary, .btn-ghost, .btn-red) { min-height: 48px; border-radius: 12px; font-weight: 600; }
+.site :is(.btn, .btn-primary, .btn-ghost, .btn-red, button):active { transform: scale(0.97); }
+/* 16px: iPhones zoom the whole page when a smaller field gets the focus. */
+.site .input:hover { border-color: #9db4d6; }
+.site .input { min-height: 48px; font-size: 16px; }
+.site :focus-visible { outline: 3px solid var(--color-g-blue); outline-offset: 2px; }
+.site :is(a, button, summary, label, select) { touch-action: manipulation; }
 
-/* Smooth painted plaster, the house colour. */
-.plaster { color: #fffaf0; background: #b8391f url("/plaster.svg"); }
-
-/* Sky, horizon and water. The horizon hangs from the bottom of .shore, so it follows the length of the title in every language. */
-.scene { position: relative; isolation: isolate; overflow: clip; color: #fffaf0; background: #0a3f8f; }
-.shore { position: relative; padding-bottom: 190px; }
-.view { position: absolute; z-index: -1; bottom: 92px; left: -100vw; width: 300vw; height: 0; pointer-events: none; }
-.view > * { position: absolute; }
-.view .sky, .view .water { left: 0; right: 0; }
-.view .sky { bottom: 0; height: 1100px; background: linear-gradient(0deg, #b5e3f5 0, #4ba7e4 7%, #1f7acb 17%, #0d58ae 45%, #08408e); }
-.view .water { top: 0; height: 2600px; background: linear-gradient(180deg, #1c93d2 0, #0c6cbd 110px, #0a4fa3 380px, #0a3f8f 800px); }
-.view .dusk { opacity: 0; transition: opacity 0.9s; }
-.view .sky.dusk { background: linear-gradient(0deg, #ffb45e 0, #f07a55 5%, #b9456c 12%, #5c3180 26%, #252568 48%, #141a50); }
-.view .water.dusk { background: linear-gradient(180deg, #d0666a 0, #6d3f86 50px, #2c2f7c 190px, #161f5c 480px, #111a4c 800px); }
-.scene-dusk .view .dusk { opacity: 1; }
-.view .ripples { left: 0; right: 0; top: 0; height: 700px; background: url("/water.svg") repeat-x 50% 0; animation: drift 26s ease-in-out infinite alternate; }
-.view .sun { left: calc(100vw + min(62vw, 300px)); bottom: -26px; width: 76px; height: 76px; border-radius: 50%; background: #ffe9b0; box-shadow: 0 0 60px 24px rgb(255 206 120 / 0.75); clip-path: inset(-120px -120px 26px); }
-.view .glitter { left: calc(100vw + min(62vw, 300px) - 92px); top: 0; width: 260px; height: 400px; background: url("/glitter.svg") center / 100% 100%; animation: shimmer 5s ease-in-out infinite alternate; }
-.view .coast { left: calc(100vw - 60px); bottom: -1px; width: 330px; aspect-ratio: 440 / 92; background: url("/coast.svg") center / 100% 100%; }
-.view .boat { left: calc(100vw + 150px); top: -40px; width: 42px; aspect-ratio: 80 / 100; background: url("/boat.svg") center / 100% 100%; transform-origin: 50% 90%; animation: sail 9s ease-in-out infinite alternate; }
-@keyframes drift { to { transform: translateX(-46px); } }
-@keyframes shimmer { from { opacity: 0.6; } to { opacity: 1; } }
-@keyframes sail { from { transform: rotate(-2.5deg); } to { transform: translateX(16px) rotate(2.5deg); } }
-
-.scene-grid { display: grid; }
-.scene-card { box-shadow: 0 24px 50px -18px rgb(5 10 50 / 0.65); border-top: 4px solid var(--color-sun); }
-/* The house: cream cornice on top, stone base at the bottom; on wide screens it runs to the right edge. */
-.house { position: relative; isolation: isolate; margin-inline: -16px; padding: 62px 10px 60px; }
-.house::before, .house::after { content: ""; position: absolute; z-index: -1; inset: 0; }
-.house::before {
-  background:
-    linear-gradient(180deg, #fffaf0 0 10px, #dcc7a4 10px 13px, #fff3dc 13px 24px, #cdb48c 24px 26px, transparent 26px) no-repeat,
-    linear-gradient(180deg, rgb(70 10 0 / 0.5), transparent 24px) 0 26px / 100% 24px no-repeat,
-    linear-gradient(0deg, #8f8478 0 4px, #d9cfbf 4px 30px, #f3eadb 30px 34px, transparent 34px) no-repeat,
-    linear-gradient(100deg, rgb(255 150 90 / 0.28), transparent 60%),
-    #b8391f url("/plaster.svg");
-  box-shadow: -14px 0 40px -12px rgb(5 10 50 / 0.55);
+/* The hero photo fades into white where the text stands: on top on phones, on the left on wide screens. */
+.hero-fade { background: linear-gradient(180deg, #fff 20%, rgb(255 255 255 / 0.85) 38%, rgb(255 255 255 / 0) 64%); }
+@media (min-width: 768px) {
+  .hero-fade { background: linear-gradient(90deg, #fff 0, rgb(255 255 255 / 0.92) 28%, rgb(255 255 255 / 0) 62%); }
 }
-.house::after { background: linear-gradient(180deg, #b9a4d8, #ffc9a8); mix-blend-mode: multiply; opacity: 0; transition: opacity 0.9s; }
-.scene-dusk .house::after { opacity: 1; }
-.windows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 4px; align-items: start; }
-@media (min-width: 1024px) {
-  .scene-grid { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); grid-template-rows: auto 1fr; column-gap: 48px; }
-  .house { grid-column: 2; grid-row: 1 / span 2; margin-inline: 0; padding: 66px 0 66px 22px; }
-  .house::before, .house::after { right: -50vw; }
-  .windows { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 8px; height: 100%; align-content: space-evenly; }
-  .scene-card { align-self: start; margin-bottom: 48px; }
-}
-.window { display: block; width: 100%; cursor: pointer; text-align: center; }
-.window .frame { position: relative; display: block; width: 100%; aspect-ratio: 1 / 0.96; perspective: 900px; }
-/* Painted moulding above the window, as on the villas of the Riviera. */
-.window .frame::before { content: ""; position: absolute; left: 19%; width: 62%; top: -3%; height: 5%; background: linear-gradient(180deg, #fffaf0 60%, #d9c39c 60%); box-shadow: 0 5px 10px rgb(60 10 0 / 0.35); z-index: 1; }
-.window .pane { position: absolute; left: 23%; width: 54%; top: 2%; height: 92%; overflow: hidden; border: 7px solid #fffaf0; background: #0c2f22; box-shadow: 0 10px 26px -6px rgb(50 8 0 / 0.6); transition: box-shadow 0.9s; }
-.window .pane img { width: 100%; height: 100%; object-fit: cover; filter: saturate(1.15) contrast(1.03); transition: transform 0.8s; }
-.window:hover .pane img { transform: scale(1.06); }
-.scene-dusk .window .pane { box-shadow: 0 0 0 1px #ffd982, 0 0 46px 8px rgb(255 186 84 / 0.55); }
-.window .shutter {
-  position: absolute; top: 2%; width: 27%; height: 92%; border: 5px solid #00573a;
-  background: repeating-linear-gradient(180deg, #0f8a5a 0 3px, #004a31 3px 6px);
-  box-shadow: 0 10px 18px -4px rgb(50 8 0 / 0.5); transition: transform 0.8s cubic-bezier(0.3, 0.8, 0.3, 1);
-}
-.window .left { left: 23%; transform-origin: left; }
-.window .right { right: 23%; transform-origin: right; }
-.window .left.open { transform: rotateY(-148deg); }
-.window .right.open { transform: rotateY(148deg); }
-.window:hover .left:not(.open) { transform: rotateY(-40deg); }
-.window:hover .right:not(.open) { transform: rotateY(40deg); }
-.window .flowers { position: absolute; left: 21%; width: 58%; bottom: -5%; aspect-ratio: 240 / 92; background: url("/geraniums.svg") center / 100% 100%; filter: drop-shadow(0 6px 8px rgb(50 8 0 / 0.4)); }
-.window .caption { display: block; width: fit-content; max-width: calc(100% - 8px); margin: 20px auto 0; padding: 7px 12px 8px; line-height: 1.25; background: #fffaf0; color: var(--color-night); box-shadow: 0 8px 18px -8px rgb(40 6 0 / 0.7); }
-.window .caption b { display: block; font-weight: 600; font-size: 16px; }
-.window .caption .facts { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 12px; margin-top: 2px; font-size: 14px; }
-.window[aria-pressed="true"] .caption { background: var(--color-sun); color: var(--color-ink); }
-/* Water lapping at the next section. */
-.lapping { position: relative; background: #0b3f94; }
-.lapping::before { content: ""; position: absolute; inset: -21px 0 auto; height: 22px; background: url("/wave.svg") repeat-x 50% 0; }
-@media (prefers-reduced-motion: reduce) {
-  .view .dusk, .house::after, .window .pane, .window .pane img, .window .shutter { transition: none; }
-  .view > * { animation: none !important; }
-}
+.no-bar { scrollbar-width: none; }
+.no-bar::-webkit-scrollbar { display: none; }

@@ -298,19 +298,21 @@ function phoneNumber(v: string | null): string | null {
   return /^3\d{8,9}$/.test(n) ? `+39${n}` : n;
 }
 
-export async function saveWindows(f: FormData): Promise<SaveResult> {
+export async function saveShowcase(f: FormData): Promise<SaveResult> {
   return attempt(async () => {
     const c = await db();
     const ids = f.getAll("id").map(String);
     const rows = ids.map((id, i) => ({ id, sort_order: i + 1, sea_distance_m: int(f, `sea_${id}`), max_guests: int(f, `guests_${id}`) ?? 1 }));
-    const windows = Object.fromEntries(
-      ids.map((id) => [id, { photo: str(f, `photo_${id}`), label: i18n(f, "label", id), x: Math.min(100, int(f, `x_${id}`) ?? 50) }]),
-    );
     for (const { id, ...row } of rows) {
       const { error } = await c.from("sito_listings").update(row).eq("id", id);
       if (error) throw new Error(error.message);
     }
-    await updateSiteConfig(c, (s) => ({ ...s, homes: { ...s.homes, ...Object.fromEntries(ids.map((id) => [id, { ...s.homes[id], window: windows[id] }])) } }));
+    const covers = Object.fromEntries(ids.map((id) => [id, str(f, `cover_${id}`)]));
+    await updateSiteConfig(c, (s) => ({
+      ...s,
+      hero: str(f, "hero"),
+      homes: { ...s.homes, ...Object.fromEntries(ids.map((id) => [id, { ...s.homes[id], cover: covers[id] }])) },
+    }));
     done(["/admin/vetrina", "/admin/case"]);
   });
 }

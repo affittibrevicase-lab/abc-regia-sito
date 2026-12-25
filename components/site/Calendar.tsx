@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { Icon } from "./Icon";
 import { addDays, fmtDay, parseDay } from "@/lib/dates";
 import type { BusyRange, Lang } from "@/lib/types";
 
@@ -11,12 +12,14 @@ type Props = {
   onChange: (checkin: string | null, checkout: string | null) => void;
   today: string;
   busyLabel: string;
+  /** Busy days are still on their way: nothing can be chosen yet. */
+  loading: boolean;
 };
 
 const LOCALE: Record<Lang, string> = { it: "it-IT", en: "en-GB", ru: "ru-RU" };
 
-/** Two-month range picker. A night D is busy if some range has start <= D < end. */
-export function Calendar({ lang, busy, checkin, checkout, onChange, today, busyLabel }: Props) {
+/** Range picker: one month on phones, two on wide screens. A night D is busy if some range has start <= D < end. */
+export function Calendar({ lang, busy, checkin, checkout, onChange, today, busyLabel, loading }: Props) {
   const [offset, setOffset] = useState(() => {
     if (!checkin) return 0;
     const a = parseDay(today), b = parseDay(checkin);
@@ -28,6 +31,8 @@ export function Calendar({ lang, busy, checkin, checkout, onChange, today, busyL
     return s;
   }, [busy]);
 
+  const arrow = "absolute top-0 z-10 flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-white text-brand disabled:opacity-30";
+  const title = (k: number) => new Intl.DateTimeFormat(LOCALE[lang], { month: "long", year: "numeric", timeZone: "UTC" }).format(firstOfMonth(k));
   const firstOfMonth = (k: number) => {
     const t = parseDay(today);
     return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + k, 1));
@@ -51,69 +56,60 @@ export function Calendar({ lang, busy, checkin, checkout, onChange, today, busyL
   }
 
   const weekdays = useMemo(() => {
-    const f = new Intl.DateTimeFormat(LOCALE[lang], { weekday: "narrow", timeZone: "UTC" });
+    const f = new Intl.DateTimeFormat(LOCALE[lang], { weekday: "short", timeZone: "UTC" });
     return Array.from({ length: 7 }, (_, i) => f.format(new Date(Date.UTC(2024, 0, 1 + i)))); // Monday first
   }, [lang]);
 
+  const first = firstOfMonth(offset);
+  const lead = (first.getUTCDay() + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  const cells: (string | null)[] = [...Array(lead).fill(null)];
+  for (let i = 0; i < daysInMonth; i++) {
+    const d = new Date(first);
+    d.setUTCDate(1 + i);
+    cells.push(fmtDay(d));
+  }
+
   return (
-    <div>
-      <div className="mb-2 flex items-center justify-between">
-        <button type="button" className="btn-ghost px-3 py-1" disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - 1))} aria-label="prev">
-          ‹
-        </button>
-        <button type="button" className="btn-ghost px-3 py-1" disabled={offset >= 16} onClick={() => setOffset((o) => o + 1)} aria-label="next">
-          ›
-        </button>
-      </div>
-      <div className="grid gap-6 sm:grid-cols-2">
-        {[0, 1].map((k) => {
-          const first = firstOfMonth(offset + k);
-          const title = new Intl.DateTimeFormat(LOCALE[lang], { month: "long", year: "numeric", timeZone: "UTC" }).format(first);
-          const lead = (first.getUTCDay() + 6) % 7;
-          const daysInMonth = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
-          const cells: (string | null)[] = [...Array(lead).fill(null)];
-          for (let i = 0; i < daysInMonth; i++) {
-            const d = new Date(first);
-            d.setUTCDate(1 + i);
-            cells.push(fmtDay(d));
-          }
-          return (
-            <div key={k}>
-              <p className="mb-2 text-center font-medium capitalize">{title}</p>
-              <div className="grid grid-cols-7 text-center text-xs text-muted">
-                {weekdays.map((w, i) => (
-                  <span key={i} className="py-1">{w}</span>
-                ))}
-              </div>
-              <div className="grid grid-cols-7 gap-y-1 text-center text-sm">
-                {cells.map((day, i) => {
-                  if (!day) return <span key={i} />;
-                  const past = day < today;
-                  const isBusy = busyNights.has(day);
-                  const sel = day === checkin || day === checkout;
-                  const inRange = checkin && checkout && day > checkin && day < checkout;
-                  return (
-                    <button
-                      type="button"
-                      key={day}
-                      disabled={past}
-                      onClick={() => click(day)}
-                      title={isBusy ? busyLabel : undefined}
-                      className={[
-                        "mx-auto h-9 w-9 rounded-full",
-                        past ? "text-line" : isBusy ? "text-muted line-through decoration-g-red" : "hover:bg-brand/10",
-                        sel ? "bg-brand text-white no-underline hover:bg-brand" : "",
-                        inRange ? "rounded-none bg-brand/15 w-full" : "",
-                      ].join(" ")}
-                    >
-                      {Number(day.slice(8))}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
+    <div className="relative" aria-busy={loading}>
+      <button type="button" className={`${arrow} left-0`} disabled={offset === 0} onClick={() => setOffset((o) => Math.max(0, o - 1))} aria-label={title(offset - 1)}>
+        <Icon name="arrow" className="h-5 w-5 rotate-180" />
+      </button>
+      <button type="button" className={`${arrow} right-0`} disabled={offset >= 16} onClick={() => setOffset((o) => o + 1)} aria-label={title(offset + 1)}>
+        <Icon name="arrow" />
+      </button>
+      <div className={`transition-opacity ${loading ? "opacity-40" : ""}`}>
+        <p className="flex h-11 items-center justify-center text-[17px] font-bold" aria-live="polite"><span className="inline-block first-letter:uppercase">{title(offset)}</span></p>
+        <div className="mt-1 grid grid-cols-7 text-center text-sm text-muted">
+          {weekdays.map((w, i) => (
+            <span key={i} className="py-1">{w}</span>
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-y-1 text-center">
+          {cells.map((day, i) => {
+            if (!day) return <span key={i} />;
+            const past = day < today;
+            const isBusy = busyNights.has(day);
+            const sel = day === checkin || day === checkout;
+            const inRange = checkin && checkout && day > checkin && day < checkout;
+            return (
+              <button
+                type="button"
+                key={day}
+                disabled={past || loading}
+                onClick={() => click(day)}
+                title={isBusy ? busyLabel : undefined}
+                className={[
+                  "h-11 w-full",
+                  past ? "text-muted/50" : isBusy && !sel ? "text-muted/70 line-through decoration-red decoration-2" : sel ? "" : "font-semibold hover:bg-tint",
+                  sel ? "rounded-xl bg-brand font-bold text-white" : inRange ? "bg-tint" : "rounded-xl",
+                ].join(" ")}
+              >
+                {Number(day.slice(8))}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

@@ -6,7 +6,7 @@ import { clubCopy, copy } from "@/lib/copy";
 import { getListings, getSettings } from "@/lib/data";
 import { isLang } from "@/lib/i18n";
 import { alternates } from "@/lib/seo";
-import { windowView } from "@/lib/window-views";
+import { coverPhoto } from "@/lib/covers";
 
 // Re-read apartments from the database at most every 5 minutes.
 export const revalidate = 300;
@@ -23,12 +23,10 @@ export default async function Friends({ params }: PageProps<"/[lang]/amici">) {
   if (!isLang(lang)) notFound();
   const [listings, { site }, club] = await Promise.all([getListings(), getSettings(), getClub()]);
   if (!club) notFound();
-  const homes = listings.map((l) => ({ slug: l.slug, name: l.name, comune: l.comune, url: windowView(l, site).url }));
+  const homes = listings.map((l) => ({ slug: l.slug, name: l.name, comune: l.comune, url: coverPhoto(l, site) }));
   return (
-    <div className="plaster">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:py-14">
-        <Postcard lang={lang} c={clubCopy(lang, club)} club={club} homes={homes} />
-      </div>
+    <div className="mx-auto max-w-6xl px-4 py-7 md:py-10">
+      <Postcard lang={lang} c={clubCopy(lang, club)} club={club} homes={homes} />
     </div>
   );
 }

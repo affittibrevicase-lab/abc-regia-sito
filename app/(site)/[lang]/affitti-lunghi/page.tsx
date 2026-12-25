@@ -1,18 +1,16 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LongStayForm } from "@/components/site/LongStayForm";
-import { SeaView } from "@/components/site/SeaView";
-import { copy } from "@/lib/copy";
-import { guestsLabel, seaLabel } from "@/lib/facts";
+import { CardGrid } from "@/components/site/ApartmentsList";
+import { Icon } from "@/components/site/Icon";
+import { cardData } from "@/components/site/ListingCard";
+import { copy, type Copy } from "@/lib/copy";
 import { getListings, getSettings } from "@/lib/data";
 import { todayRome } from "@/lib/dates";
 import { isLang, t } from "@/lib/i18n";
 import { longStayMonths } from "@/lib/season";
 import { alternates } from "@/lib/seo";
 import { isWinterHome } from "@/lib/site-config";
-import { eur } from "@/lib/pricing";
-import { windowView } from "@/lib/window-views";
 
 // Re-read apartments (and the current month) at most every 5 minutes.
 export const revalidate = 300;
@@ -28,58 +26,35 @@ export default async function LongStay({ params }: PageProps<"/[lang]/affitti-lu
   if (!isLang(lang)) notFound();
   const d = t(lang);
   const c = copy(lang);
-  const [all, { site }] = await Promise.all([getListings(), getSettings()]);
+  const [all, { site, whatsapp, phone }] = await Promise.all([getListings(), getSettings()]);
   const listings = all.filter((l) => isWinterHome(site, l.id));
-  const picture = listings.find((l) => l.slug === "villa-cattaneo") ?? listings[0];
-  const view = picture && windowView(picture, site);
   return (
-    <div className="scene scene-dusk">
-      <section className="mx-auto grid max-w-7xl gap-10 px-4 py-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+    <div className="mx-auto max-w-6xl px-4 py-7 md:py-10">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-12">
         <div>
-          <div className="shore">
-            <SeaView />
-            <h1 className="text-5xl leading-none text-balance sm:text-6xl">{c.l_title}</h1>
-            <p className="mt-4 max-w-lg text-[17px]">{c.l_sub}</p>
-          </div>
-          <LongStayForm lang={lang} d={d} c={c} months={longStayMonths(todayRome())} homes={listings.map((l) => ({ slug: l.slug, name: l.name }))} />
+          <h1 className="text-[2rem] leading-tight md:text-5xl">{c.l_title}</h1>
+          <p className="mt-3 max-w-[48ch] md:text-lg">{c.l_sub}</p>
+          <div className="mt-8 hidden gap-6 lg:grid">{facts(c)}</div>
         </div>
-        {view?.url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={view.url} alt="" className="hidden h-full w-full object-cover lg:block" style={{ objectPosition: `${view.x}% 50%` }} />
-        )}
-      </section>
-      <section className="plaster">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-3">
-          {[[c.l_f1_t, c.l_f1], [c.l_f2_t, c.l_f2], [c.l_f3_t, c.l_f3]].map(([title, text]) => (
-            <div key={title}>
-              <h2 className="text-3xl leading-tight">{title}</h2>
-              <p className="mt-2">{text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section className="mx-auto max-w-7xl px-4 py-14">
-        <h2 className="text-4xl">{c.l_homes}</h2>
-        <p className="mt-2">{c.l_homes_note}</p>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {listings.map((l) => {
-            const month = site.homes[l.id]?.month_price_cents;
-            return (
-            <Link key={l.id} href={`/${lang}/appartamenti/${l.slug}`} className="group">
-              {l.photos[0] && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={l.photos[0].url} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
-              )}
-              <h3 className="mt-3 text-xl font-semibold group-hover:underline">{l.name}</h3>
-              <p>
-                {[l.comune, seaLabel(l, lang), guestsLabel(l, lang)].filter(Boolean).join(", ")}
-              </p>
-              <p className="font-semibold">{month ? c.per_month.replace("{p}", eur(month, lang)) : c.month_price}</p>
-            </Link>
-            );
-          })}
-        </div>
+        <LongStayForm contacts={{ whatsapp, phone }} lang={lang} d={d} c={c} months={longStayMonths(todayRome())} homes={listings.map((l) => ({ slug: l.slug, name: l.name }))} />
+      </div>
+      <div className="mt-10 grid gap-6 lg:hidden">{facts(c)}</div>
+      <section className="pt-12">
+        <h2 className="text-[1.7rem] leading-tight md:text-4xl">{c.l_homes}</h2>
+        <p className="mt-2 text-muted">{c.l_homes_note}</p>
+        <CardGrid lang={lang} cards={listings.map((l) => cardData(l, lang, site, "month"))} below />
       </section>
     </div>
   );
 }
+
+const facts = (c: Copy) =>
+  ([["file", c.l_f1_t, c.l_f1], ["home", c.l_f2_t, c.l_f2], ["train", c.l_f3_t, c.l_f3]] as const).map(([icon, title, text]) => (
+    <div key={title} className="flex gap-4">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-tint text-brand"><Icon name={icon} className="h-6 w-6" /></span>
+      <div>
+        <h2 className="text-lg">{title}</h2>
+        <p className="mt-1 text-muted">{text}</p>
+      </div>
+    </div>
+  ));

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSettings } from "@/lib/data";
-import { FAQ, isLang, t, tx } from "@/lib/i18n";
+import { ContactButtons } from "@/components/site/ContactButtons";
+import { copy } from "@/lib/copy";
+import { FaqList } from "@/components/site/FaqList";
+import { isLang, t } from "@/lib/i18n";
 import { alternates } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/contatti">): Promise<Metadata> {
@@ -14,22 +17,18 @@ export default async function Contact({ params }: PageProps<"/[lang]/contatti">)
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const d = t(lang);
+  const c = copy(lang);
   const s = await getSettings();
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold">{d.contact_title}</h1>
-      <p className="mt-3 text-lg text-muted">{d.contact_text}</p>
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        <a href={`mailto:${s.contact_email}`} className="card p-5 hover:shadow-lg"><p className="text-sm text-muted">Email</p><p className="font-medium text-brand">{s.contact_email}</p></a>
-        {s.whatsapp && <a href={`https://wa.me/${s.whatsapp.replace("+", "")}`} className="card p-5 hover:shadow-lg"><p className="text-sm text-muted">WhatsApp</p><p className="font-medium text-g-green">{s.whatsapp}</p></a>}
-        {s.phone && <a href={`tel:${s.phone}`} className="card p-5 hover:shadow-lg"><p className="text-sm text-muted">Tel</p><p className="font-medium">{s.phone}</p></a>}
-      </div>
-      <h2 className="mt-12 text-2xl font-semibold">{d.faq_title}</h2>
-      <div className="mt-4 divide-y divide-line">
-        {FAQ.map((f) => (
-          <div key={tx(f.q, "it")} className="py-4"><p className="font-medium">{tx(f.q, lang)}</p><p className="mt-1 text-muted">{tx(f.a, lang)}</p></div>
-        ))}
-      </div>
+    <div className="mx-auto max-w-3xl px-4 py-7 md:py-10">
+      <h1 className="text-[2rem] leading-tight md:text-4xl">{d.contact_title}</h1>
+      <p className="mt-3 text-lg">{d.contact_text}</p>
+      <ContactButtons contacts={s} text={c.wa_hi} labels={{ write: c.write, call: c.call }} className="mt-6 sm:grid-cols-2" />
+      <p className="mt-4">
+        Email: <a href={`mailto:${s.contact_email}`} className="inline-flex min-h-11 items-center font-semibold break-all text-brand underline underline-offset-4">{s.contact_email}</a>
+      </p>
+      <h2 className="mt-12 text-2xl">{d.faq_title}</h2>
+      <FaqList lang={lang} />
     </div>
   );
 }

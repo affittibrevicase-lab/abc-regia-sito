@@ -31,7 +31,7 @@ export default async function EditHouse({ params }: PageProps<"/admin/case/[id]"
           <h2 className="text-lg font-semibold">Foto ({l.photos.length})</h2>
           <PhotoUploader listingId={l.id} slug={l.slug} demo={demo} />
         </div>
-        <p className="text-sm text-muted">La prima foto è la copertina. Le foto pronte sono in F:\ABC CASE\_sito_foto\{l.slug}.</p>
+        <p className="text-sm text-muted">La foto della scheda si sceglie in «Vetrina». Le foto pronte sono in F:\ABC CASE\_sito_foto\{l.slug}.</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
           {l.photos.map((p, i) => (
             <div key={p.id ?? p.url} className="overflow-hidden rounded-xl border border-line bg-white">

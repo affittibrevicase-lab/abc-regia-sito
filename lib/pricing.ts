@@ -18,7 +18,11 @@ export type Quote = {
 
 export type QuoteError = "dates" | "min_nights" | "busy" | "guests";
 
-export function nightlyPrice(listing: Listing, date: string): { cents: number; min: number } {
+/** The part of an apartment that prices a stay. */
+export type Bookable = Pick<Listing, "id" | "slug" | "name" | "comune" | "max_guests" | "base_price_cents" | "cleaning_fee_cents" | "min_nights" | "season_prices">;
+export type PriceSettings = Pick<SiteSettings, "tourist_tax" | "direct_discount_bps">;
+
+export function nightlyPrice(listing: Bookable, date: string): { cents: number; min: number } {
   const sp = listing.season_prices.find((p) => p.start_date <= date && date <= p.end_date);
   return { cents: sp?.price_cents ?? listing.base_price_cents, min: sp?.min_nights ?? listing.min_nights };
 }
@@ -28,8 +32,8 @@ export function isRangeFree(busy: BusyRange[], checkin: string, checkout: string
 }
 
 export function computeQuote(
-  listing: Listing,
-  settings: SiteSettings,
+  listing: Bookable,
+  settings: PriceSettings,
   busy: BusyRange[],
   input: { checkin: string; checkout: string; adults: number; children: number; childrenAges?: number[] },
   promo: Promo | null,
