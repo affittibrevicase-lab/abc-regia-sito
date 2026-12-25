@@ -185,7 +185,7 @@ export const SEED_LISTINGS: Listing[] = [
 ];
 
 export const SEED_SETTINGS: SiteSettings = {
-  contact_email: "info@abcregia.it",
+  contact_email: "info@casaalmareliguria.it",
   whatsapp: null,
   phone: null,
   direct_discount_bps: 1000,

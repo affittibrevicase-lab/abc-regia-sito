@@ -21,8 +21,17 @@ npm run dev                  # http://localhost:3000
 1. `supabase/migrations/0100_sito.sql`
 2. `supabase/seed.sql` (квартиры, тексты, CIN, фото с domusrent.ru, промокоды BENTORNATO −12%, AMICO −5%)
 
-## Сервер (Hetzner CX23 + Coolify)
-1. Hetzner → новый сервер CX23 (Ubuntu 24.04), установить Coolify (`curl -fsSL https://cdn.coollabs.io/coolify/install.sh | bash`).
-2. В Coolify: New Resource → GitHub repo → Nixpacks, порт 3000, переменные из `.env.example`, домен `abcregia.it`.
-3. Scheduled task в Coolify каждые 15 минут: `curl -s "https://abcregia.it/api/cron/ical?key=$CRON_SECRET"`.
-4. Cloudflare: DNS домена → IP сервера.
+## Сервер (Hetzner + Coolify), домен casaalmareliguria.it
+1. Сервер Ubuntu 24.04 (Hetzner CX23; если нет в наличии — см. инструкцию для Ирины), установить Coolify:
+   `curl -fsSL https://cdn.coollabs.io/coolify/install.sh | sudo bash`, открыть `http://IP:8000`.
+2. Coolify → Projects → New → Resource → Private Repository (GitHub App) → `abc-regia-sito`, ветка `main`,
+   Build Pack: **Dockerfile** (в корне), порт **3000**, Domains: `https://casaalmareliguria.it,https://www.casaalmareliguria.it`.
+3. Environment Variables (каждую отметить «Build Variable» — страницы со списком квартир собираются при сборке):
+   `NEXT_PUBLIC_SITE_URL=https://casaalmareliguria.it`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+   `SUPABASE_SERVICE_ROLE_KEY` (секретный ключ sb_secret_…), `ADMIN_PASSWORD`, `CRON_SECRET`; по желанию
+   `RESEND_API_KEY`, `EMAIL_FROM`, `NOTIFY_EMAIL`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+4. Cloudflare (бесплатно): добавить домен, у регистратора сменить NS на Cloudflare; DNS: `A @ → IP`, `A www → IP`
+   (серое облако «DNS only», сертификат выпускает Coolify). Email Routing: `info@` → почта Ирины.
+5. Календари порталов обновляются сами (при открытии сайта/админки, если прошло > 15 мин). Для надёжности —
+   Scheduled Task в Coolify каждые 15 минут: `wget -qO- "http://127.0.0.1:3000/api/cron/ical?key=$CRON_SECRET"`.
+6. После переезда: в Booking заменить ссылку импорта нашего календаря на новый домен.

@@ -16,7 +16,7 @@ CREATE TABLE public.sito_settings (
   id SMALLINT PRIMARY KEY DEFAULT 1 CHECK (id = 1),
   company_name TEXT NOT NULL DEFAULT 'ABC Regia',
   company_vat TEXT,
-  contact_email TEXT NOT NULL DEFAULT 'info@abcregia.it',
+  contact_email TEXT NOT NULL DEFAULT 'info@casaalmareliguria.it',
   notify_email TEXT,                       -- dove arrivano le richieste (se vuoto: contact_email)
   whatsapp TEXT CHECK (whatsapp IS NULL OR whatsapp ~ '^\+[0-9]{8,15}$'),
   phone TEXT,
