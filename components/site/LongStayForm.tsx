@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { ContactButtons, type Contacts } from "./ContactButtons";
+import { Icon } from "./Icon";
 import type { Copy } from "@/lib/copy";
 import type { Dict } from "@/lib/i18n";
 import { monthLabel } from "@/lib/season";
@@ -7,21 +9,26 @@ import type { Lang } from "@/lib/types";
 
 const REASONS_IT = ["Lavoro", "Studio", "Lavori in casa", "Cure", "Altro"]; // the request is read by the manager, in Italian
 
-type Props = { lang: Lang; d: Dict; c: Copy; months: string[]; homes: { slug: string; name: string }[] };
+type Props = { lang: Lang; d: Dict; c: Copy; months: string[]; homes: { slug: string; name: string }[]; contacts: Contacts };
 
-export function LongStayForm({ lang, d, c, months, homes }: Props) {
+export function LongStayForm({ lang, d, c, months, homes, contacts }: Props) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [range, setRange] = useState<[number, number]>([0, Math.min(2, months.length - 1)]);
   const [reason, setReason] = useState(0);
   const [home, setHome] = useState("");
   const [a, b] = range;
 
-  // The home page links here with ?casa=<slug>; read it in the browser so the page itself stays static.
+  // Apartment pages link here with ?casa=<slug>, the home page search with ?da=<month>&a=<month>; read it in the browser so the page itself stays static.
   useEffect(() => {
-    const slug = new URLSearchParams(window.location.search).get("casa");
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    const q = new URLSearchParams(window.location.search);
+    const slug = q.get("casa");
+    const from = months.indexOf(q.get("da") ?? "");
+    const to = months.indexOf(q.get("a") ?? "");
+    /* eslint-disable react-hooks/set-state-in-effect */
     if (slug && homes.some((h) => h.slug === slug)) setHome(slug);
-  }, [homes]);
+    if (from >= 0 && to >= from) setRange([from, to]);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [homes, months]);
 
   const label = (i: number, l: Lang) => `${monthLabel(months[i], l)} ${months[i].slice(0, 4)}`;
 
@@ -58,16 +65,25 @@ export function LongStayForm({ lang, d, c, months, homes }: Props) {
 
   if (state === "sent") {
     return (
-      <div className="bg-cream p-6 text-ink">
-        <h2 className="text-3xl">{d.sent_title}</h2>
+      <div className="card p-6" role="status">
+        <h2 className="text-2xl">{d.sent_title}</h2>
         <p className="mt-2">{d.sent_text}</p>
       </div>
     );
   }
 
+  const reachable = !!(contacts.whatsapp || contacts.phone);
+  const period = a === b ? label(a, lang) : `${label(a, lang)} – ${label(b, lang)}`;
+  const text = [
+    c.wa_month,
+    c.wa_period.replace("{p}", period),
+    c.wa_place.replace("{h}", homes.find((h) => h.slug === home)?.name ?? c.l_any),
+    c.wa_reason.replace("{r}", c.l_reasons[reason]),
+  ].join("\n");
+
   return (
-    <form onSubmit={submit}>
-      <div className="grid grid-cols-3 gap-1 sm:grid-cols-[repeat(auto-fit,minmax(64px,1fr))]">
+    <form onSubmit={submit} className="card p-4 sm:p-5">
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {months.map((m, i) => {
           const on = i >= a && i <= b;
           return (
@@ -78,7 +94,7 @@ export function LongStayForm({ lang, d, c, months, homes }: Props) {
               aria-label={label(i, lang)}
               // First tap picks a month, a later second tap closes the period, a third starts again.
               onClick={() => setRange(a === b && i > a ? [a, i] : [i, i])}
-              className={`min-h-16 font-semibold capitalize ${on ? "bg-sun text-ink" : "bg-night/75 text-cream hover:bg-night"}`}
+              className={`min-h-14 rounded-xl border font-semibold capitalize ${on ? "border-brand bg-brand text-white" : "border-line bg-white hover:bg-soft"}`}
             >
               {m.endsWith("-09") && <span className="block text-[13px] font-normal normal-case">{c.l_mid}</span>}
               {monthLabel(m, lang, "short")}
@@ -87,12 +103,12 @@ export function LongStayForm({ lang, d, c, months, homes }: Props) {
         })}
       </div>
 
-      <div className="mt-5 grid gap-4 bg-cream p-5 text-ink">
-        <p className="font-display text-3xl leading-tight" aria-live="polite">
+      <div className="mt-4 grid gap-4">
+        <p className="text-xl font-bold" aria-live="polite">
           {a === b ? `${c.l_only} ${label(a, lang)}` : `${c.l_from} ${label(a, lang)} ${c.l_to} ${label(b, lang)}`}
         </p>
         <fieldset>
-          <legend className="mb-2 font-semibold">{c.l_reason}</legend>
+          <legend className="label">{c.l_reason}</legend>
           <div className="flex flex-wrap gap-2">
             {c.l_reasons.map((r, i) => (
               <button
@@ -100,14 +116,14 @@ export function LongStayForm({ lang, d, c, months, homes }: Props) {
                 type="button"
                 aria-pressed={reason === i}
                 onClick={() => setReason(i)}
-                className={`min-h-11 border-2 border-sea px-4 ${reason === i ? "bg-sea text-white" : "text-ink"}`}
+                className={`min-h-11 rounded-xl border px-4 font-medium ${reason === i ? "border-brand bg-tint text-brand" : "border-line hover:bg-soft"}`}
               >
                 {r}
               </button>
             ))}
           </div>
         </fieldset>
-        <div className="grid gap-3 sm:grid-cols-[1fr_150px]">
+        <div className="grid gap-3 sm:grid-cols-[1fr_170px]">
           <label>
             <span className="label">{c.l_home}</span>
             <select className="input" value={home} onChange={(e) => setHome(e.target.value)}>
@@ -122,23 +138,35 @@ export function LongStayForm({ lang, d, c, months, homes }: Props) {
             <input name="adults" type="number" min={1} max={8} defaultValue={1} className="input" />
           </label>
         </div>
-        <input name="full_name" required minLength={2} maxLength={120} className="input" placeholder={d.name} aria-label={d.name} autoComplete="name" />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input name="phone" type="tel" required minLength={6} maxLength={30} className="input" placeholder={d.phone} aria-label={d.phone} autoComplete="tel" />
-          <input name="email" type="email" required className="input" placeholder={d.email} aria-label={d.email} autoComplete="email" />
-        </div>
-        <select name="source" className="input" defaultValue="" aria-label={d.how_found}>
-          <option value="" disabled>{d.how_found}</option>
-          {d.how_found_opts.map((o) => <option key={o}>{o}</option>)}
-        </select>
-        <textarea name="message" rows={2} maxLength={1500} className="input" placeholder={d.message} aria-label={d.message} />
-        <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-        <label className="flex gap-2 text-sm">
-          <input type="checkbox" required />
-          <a href={`/${lang}/privacy`} target="_blank" className="underline">{d.privacy_ok}</a>
-        </label>
-        {state === "error" && <p className="text-sm text-g-red">{d.err_generic}</p>}
-        <button className="btn min-h-13 bg-sun text-ink hover:bg-[#ffd14f]" disabled={state === "sending"}>{state === "sending" ? d.sending : c.l_send}</button>
+        <ContactButtons contacts={contacts} text={text} labels={{ write: c.write, call: c.call }} />
+        <details open={!reachable} className="group/form">
+          <summary className={reachable ? "flex min-h-12 cursor-pointer list-none items-center justify-center gap-2 text-center font-semibold text-brand [&::-webkit-details-marker]:hidden" : "hidden"}>
+            {c.or_form}
+            <Icon name="down" className="h-5 w-5 group-open/form:rotate-180" />
+          </summary>
+          <div className="grid gap-4">
+            <label><span className="label">{d.name}</span><input name="full_name" required minLength={2} maxLength={120} className="input" autoComplete="name" /></label>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label><span className="label">{d.phone}</span><input name="phone" type="tel" required minLength={6} maxLength={30} className="input" autoComplete="tel" /></label>
+              <label><span className="label">{d.email}</span><input name="email" type="email" required className="input" autoComplete="email" /></label>
+            </div>
+            <label>
+              <span className="label">{d.how_found}</span>
+              <select name="source" className="input" defaultValue="">
+                <option value="">…</option>
+                {d.how_found_opts.map((o) => <option key={o}>{o}</option>)}
+              </select>
+            </label>
+            <label><span className="label">{d.message}</span><textarea name="message" rows={2} maxLength={1500} className="input" /></label>
+            <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
+            <label className="flex min-h-11 items-center gap-3">
+              <input type="checkbox" required className="h-6 w-6 shrink-0 accent-brand" />
+              <a href={`/${lang}/privacy`} target="_blank" className="inline-flex min-h-11 items-center underline">{d.privacy_ok}</a>
+            </label>
+            {state === "error" && <p className="font-medium text-red">{d.err_generic}</p>}
+            <button className="btn-red text-[17px]" disabled={state === "sending"}>{state === "sending" ? d.sending : c.l_send}</button>
+          </div>
+        </details>
       </div>
     </form>
   );

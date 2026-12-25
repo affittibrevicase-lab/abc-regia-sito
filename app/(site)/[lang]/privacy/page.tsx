@@ -7,8 +7,8 @@ export default async function Privacy({ params }: PageProps<"/[lang]/privacy">) 
   if (!isLang(lang)) notFound();
   const s = await getSettings();
   return (
-    <div className="mx-auto max-w-3xl space-y-4 px-4 py-10 text-sm leading-relaxed">
-      <h1 className="text-3xl font-bold">{t(lang).privacy_title}</h1>
+    <div className="mx-auto max-w-3xl space-y-4 px-4 py-7 md:py-10 leading-relaxed">
+      <h1 className="text-[2rem] leading-tight md:text-4xl">{t(lang).privacy_title}</h1>
       <p>
         Titolare del trattamento: {s.company_name}
         {s.company_vat ? `, P.IVA ${s.company_vat}` : ""}, email {s.contact_email}.
@@ -29,7 +29,7 @@ export default async function Privacy({ params }: PageProps<"/[lang]/privacy">) 
         Garante per la protezione dei dati personali.
       </p>
       <p>Cookie: il sito usa solo cookie tecnici necessari al funzionamento; la mappa è fornita da Google Maps.</p>
-      <p className="text-xs text-muted">Versione v1 · 2026-12 (bozza da verificare).</p>
+      <p className="text-sm text-muted">Versione v1 · 2026-12 (bozza da verificare).</p>
     </div>
   );
 }

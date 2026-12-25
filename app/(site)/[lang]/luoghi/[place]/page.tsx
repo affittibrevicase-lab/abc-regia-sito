@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getListings } from "@/lib/data";
+import { getListings, getSettings } from "@/lib/data";
 import { LANGS, PLACES, isLang, t, tx, type PlaceSlug } from "@/lib/i18n";
-import { ListingCard } from "@/components/site/ListingCard";
+import { CardGrid } from "@/components/site/ApartmentsList";
+import { cardData } from "@/components/site/ListingCard";
 import { SearchBar } from "@/components/site/SearchBar";
 import { alternates } from "@/lib/seo";
 
@@ -27,21 +28,18 @@ export default async function PlacePage({ params }: PageProps<"/[lang]/luoghi/[p
   const p = PLACES[place as PlaceSlug];
   if (!isLang(lang) || !p) notFound();
   const d = t(lang);
-  const listings = (await getListings()).filter((l) => l.comune === p.comune);
+  const [all, { site }] = await Promise.all([getListings(), getSettings()]);
+  const listings = all.filter((l) => l.comune === p.comune);
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10">
-      <h1 className="text-3xl font-bold">
+    <div className="mx-auto max-w-6xl px-4 py-7 md:py-10">
+      <h1 className="text-[2rem] leading-tight md:text-4xl">
         {TITLE[lang]} {p.name}
       </h1>
-      <p className="mt-3 max-w-3xl text-lg text-muted">{tx(p.text, lang)}</p>
-      <div className="mt-6">
+      <p className="mt-3 max-w-3xl md:text-lg">{tx(p.text, lang)}</p>
+      <div className="mt-6 rounded-2xl border border-line p-4">
         <SearchBar lang={lang} d={d} initial={{ comune: p.comune }} />
       </div>
-      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {listings.map((l) => (
-          <ListingCard key={l.id} listing={l} lang={lang} />
-        ))}
-      </div>
+      <CardGrid lang={lang} cards={listings.map((l) => cardData(l, lang, site))} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Pic } from "@/components/Pic";
 import type { ClubDiscounts, Copy } from "@/lib/copy";
 
 export const FRIEND_CODE = "AMICO";
@@ -44,41 +45,40 @@ export function Postcard({ lang, c, club, homes }: { lang: string; c: Copy; club
   return (
     <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
       <div>
-        <h1 className="text-5xl leading-[0.95] text-balance sm:text-7xl">{c.c_title}</h1>
-        <p className="mt-4 max-w-md text-[17px]">{c.c_sub}</p>
+        <h1 className="text-[2rem] leading-tight md:text-5xl">{c.c_title}</h1>
+        <p className="mt-3 max-w-md md:text-lg">{c.c_sub}</p>
         <div className="mt-6 grid max-w-md gap-3">
           <label>
-            <span className="mb-1 block font-semibold">{c.c_name}</span>
-            <input className="input text-ink" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
+            <span className="label">{c.c_name}</span>
+            <input className="input" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" />
           </label>
           <label>
-            <span className="mb-1 block font-semibold">{c.c_home}</span>
-            <select className="input text-ink" value={home.slug} onChange={(e) => setSlug(e.target.value)}>
+            <span className="label">{c.c_home}</span>
+            <select className="input" value={home.slug} onChange={(e) => setSlug(e.target.value)}>
               {homes.map((h) => (
                 <option key={h.slug} value={h.slug}>{h.name}</option>
               ))}
             </select>
           </label>
-          <button type="button" onClick={send} className="btn min-h-13 bg-sun text-ink hover:bg-[#ffd14f]">{c.c_send}</button>
-          <button type="button" onClick={copyLink} className="btn min-h-12 bg-cream text-ink">{c.c_copy}</button>
+          <button type="button" onClick={send} className="btn-red">{c.c_send}</button>
+          <button type="button" onClick={copyLink} className="btn-ghost">{c.c_copy}</button>
           <p aria-live="polite" className="min-h-6 font-semibold break-words">{note}</p>
         </div>
       </div>
       <div>
-        <figure className="-rotate-1 bg-cream text-ink p-3 pb-5 shadow-[0_10px_0_rgb(80_25_12/0.2)]">
+        <figure className="card overflow-hidden shadow-lg">
           {home.url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={home.url} alt="" className="aspect-[4/3] w-full object-cover" />
+            <div className="relative aspect-[3/2]"><Pic src={home.url} alt="" sizes="(min-width: 1024px) 550px, 100vw" /></div>
           )}
-          <figcaption className="px-2 pt-4">
-            <span className="font-display block text-3xl leading-tight">{c.c_quote}</span>
+          <figcaption className="block p-5">
+            <span className="block text-2xl font-bold">{c.c_quote}</span>
             {home.name}, {home.comune}
             {who && <span className="block break-words">{c.c_from.replace("{n}", who)}</span>}
           </figcaption>
         </figure>
-        <div className="mt-7 grid grid-cols-2 gap-3">
-          <p className="bg-sea p-4 text-white"><span className="font-display block text-5xl leading-none">{club.friend}%</span>{c.c_friend}</p>
-          <p className="bg-sun p-4 text-ink"><span className="font-display block text-5xl leading-none">{club.back}%</span>{c.c_you}</p>
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <p className="rounded-2xl bg-tint p-4"><span className="block text-4xl font-bold text-brand">{club.friend}%</span>{c.c_friend}</p>
+          <p className="rounded-2xl bg-tint p-4"><span className="block text-4xl font-bold text-red">{club.back}%</span>{c.c_you}</p>
         </div>
         <p className="mt-4 text-[15px]">{c.c_note}</p>
       </div>

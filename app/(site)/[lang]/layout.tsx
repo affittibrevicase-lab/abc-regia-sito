@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { Golos_Text, Jost } from "next/font/google";
+import { Golos_Text } from "next/font/google";
 import { notFound } from "next/navigation";
 import "../../globals.css";
+import { waLink } from "@/components/site/ContactButtons";
 import { Header } from "@/components/site/Header";
+import { BottomNav } from "@/components/site/BottomNav";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { LANGS, isLang, t } from "@/lib/i18n";
+import { copy } from "@/lib/copy";
 import { getClub } from "@/lib/club";
 import { getSettings } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
@@ -13,7 +16,6 @@ import { SITE_URL } from "@/lib/site";
 export const revalidate = 600;
 
 const golos = Golos_Text({ subsets: ["latin", "cyrillic"], variable: "--font-golos" });
-const jost = Jost({ subsets: ["latin", "cyrillic"], variable: "--font-jost" });
 
 export function generateStaticParams() {
   return LANGS.map((lang) => ({ lang }));
@@ -34,15 +36,27 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 export default async function SiteLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
-  const settings = await getSettings();
-  const club = await getClub();
+  const d = t(lang);
+  const c = copy(lang);
+  const [settings, club] = await Promise.all([getSettings(), getClub()]);
   return (
-    <html lang={lang} className={`${golos.variable} ${jost.variable}`}>
+    <html lang={lang} className={golos.variable}>
       <body className="site flex min-h-screen flex-col font-sans antialiased">
-        <Header lang={lang} logo={settings.site.logo} club={!!club} />
+        <Header lang={lang} phone={settings.phone} logo={settings.site.logo} club={!!club} />
         <main className="flex-1">{children}</main>
         <Footer lang={lang} settings={settings} />
-        <WhatsAppButton number={settings.whatsapp} text="Ciao! Vorrei informazioni su un appartamento." />
+        <BottomNav
+          label={c.menu}
+          items={[
+            { href: `/${lang}`, text: c.tab_home, icon: "home" },
+            { href: `/${lang}/appartamenti`, text: d.nav_apartments, icon: "bed" },
+            { href: `/${lang}/affitti-lunghi`, text: c.tab_month, icon: "calendar" },
+            settings.whatsapp
+              ? { href: waLink(settings.whatsapp, c.wa_hi), text: "WhatsApp", icon: "whatsapp" }
+              : { href: `/${lang}/contatti`, text: d.nav_contact, icon: "chat" },
+          ]}
+        />
+        <WhatsAppButton number={settings.whatsapp} text={c.wa_hi} />
       </body>
     </html>
   );
