@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 
 // Files in /public/hero are cached for a year: a new video needs a new name here.
-export const HERO_VIDEO = "/hero/mare-1";
+export const HERO_VIDEO = "/hero/mare-2";
 const WIDE = "(min-width: 768px)";
 
 /**
