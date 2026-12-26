@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { syncIfStale } from "@/lib/ical-sync";
 import { hasSupabase } from "@/lib/supabase/env";
 import { serviceClient } from "@/lib/supabase/admin";
 import { buildIcal } from "@/lib/ical";
@@ -23,6 +25,8 @@ export async function GET(req: Request, ctx: RouteContext<"/api/ical/[token]">) 
     .select("id,start_date,end_date,source,external_uid")
     .eq("listing_id", listing.id)
     .gt("end_date", addDays(todayRome(), -30));
+  // The portals ask for this link all day: their own calendars are read again even when nobody opens the site.
+  after(() => syncIfStale());
   const body = buildIcal(listing.name, (blocks ?? []).filter((b) => portalOfBlock(b) !== per).map((b) => ({ uid: b.id, start_date: b.start_date, end_date: b.end_date })));
   return new Response(body, {
     headers: { "Content-Type": "text/calendar; charset=utf-8", "Cache-Control": "no-store" },

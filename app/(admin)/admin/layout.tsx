@@ -19,6 +19,7 @@ const NAV = [
   ["/admin/blog", "Blog"],
   ["/admin/promo", "Codici sconto"],
   ["/admin/impostazioni", "Impostazioni"],
+  ["/admin/accesso", "Accesso"],
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
