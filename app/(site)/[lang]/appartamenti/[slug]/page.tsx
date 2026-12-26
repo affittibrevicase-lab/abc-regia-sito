@@ -12,9 +12,10 @@ import { getClub } from "@/lib/club";
 import { clubCopy, copy } from "@/lib/copy";
 import { photosCoverFirst } from "@/lib/covers";
 import { bedroomsLabel, guestsLabel, seaLabel } from "@/lib/facts";
-import { eur, type Bookable } from "@/lib/pricing";
+import { eur, minPrice, type Bookable } from "@/lib/pricing";
 import { BookingWidget } from "@/components/site/BookingWidget";
-import { cardData, minPrice } from "@/components/site/ListingCard";
+import { cardData } from "@/components/site/ListingCard";
+import { MapEmbed } from "@/components/site/MapEmbed";
 import { JsonLd } from "@/components/JsonLd";
 import { isWinterHome } from "@/lib/site-config";
 import { SITE_URL } from "@/lib/site";
@@ -146,7 +147,7 @@ export default async function ListingPage({ params }: PageProps<"/[lang]/apparta
               contacts={{ whatsapp: settings.whatsapp, phone: settings.phone }}
               welcome={club ? clubCopy(lang, club).c_welcome : null}
               listing={bookable(listing)}
-              settings={{ tourist_tax: settings.tourist_tax, direct_discount_bps: settings.direct_discount_bps }}
+              settings={{ tourist_tax: settings.tourist_tax }}
             />
           </Suspense>
           </div>
@@ -159,16 +160,14 @@ export default async function ListingPage({ params }: PageProps<"/[lang]/apparta
         </aside>
         <section>
           <h2 className="text-2xl">{d.location}</h2>
-          <iframe
+          <MapEmbed
             title={`${d.location}: ${listing.address ?? listing.comune}`}
-            className="mt-3 h-72 w-full rounded-2xl border border-line bg-soft lg:h-96"
-            loading="lazy"
-            src={`https://maps.google.com/maps?q=${encodeURIComponent(
-              listing.lat && listing.lng ? `${listing.lat},${listing.lng}` : `${listing.address ?? ""} ${listing.comune}`,
-            )}&z=15&output=embed`}
+            query={listing.lat && listing.lng ? `${listing.lat},${listing.lng}` : `${listing.address ?? ""} ${listing.comune}`}
+            button={d.map_show}
+            note={d.map_note}
           />
           <p className="mt-3 text-sm text-muted">
-            {[listing.cin && `${d.cin}: ${listing.cin}`, listing.citra && `${d.citra}: ${listing.citra}`].filter(Boolean).join(", ")}
+            {[listing.cin && `${d.cin}: ${listing.cin}`, listing.citra && `${d.citra}: ${listing.citra}`, site.homes[listing.id]?.energy && `${d.energy}: ${site.homes[listing.id].energy}`].filter(Boolean).join(", ")}
           </p>
         </section>
       </div>

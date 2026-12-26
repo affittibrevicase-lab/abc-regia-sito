@@ -3,6 +3,7 @@ import { telLink, waLink } from "./ContactButtons";
 import { SiteLogo } from "./SiteLogo";
 import { copy } from "@/lib/copy";
 import { t } from "@/lib/i18n";
+import { legalIdentity } from "@/lib/privacy";
 import type { Lang, SiteSettings } from "@/lib/types";
 
 export function Footer({ lang, settings, blog }: { lang: Lang; settings: SiteSettings; blog: boolean }) {
@@ -32,8 +33,7 @@ export function Footer({ lang, settings, blog }: { lang: Lang; settings: SiteSet
         </div>
       </div>
       <p className="mx-auto max-w-6xl px-4 pb-8 text-sm">
-        © {new Date().getFullYear()} {settings.company_name}
-        {settings.company_vat ? `, P.IVA ${settings.company_vat}` : ""}. {d.footer_rights}
+        © {new Date().getFullYear()} {legalIdentity(settings)}. {d.footer_rights}
       </p>
     </footer>
   );

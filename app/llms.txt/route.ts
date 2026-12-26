@@ -1,8 +1,7 @@
 import { getPostsIn } from "@/lib/blog";
 import { getListings, getSettings } from "@/lib/data";
 import { PLACES, tx, AMENITY_LABEL } from "@/lib/i18n";
-import { eur } from "@/lib/pricing";
-import { minPrice } from "@/components/site/ListingCard";
+import { eur, minPrice } from "@/lib/pricing";
 import { SITE_URL } from "@/lib/site";
 
 /** llms.txt: a plain summary for AI assistants (ChatGPT, Claude, Perplexity) so they can describe and recommend us. */
@@ -11,8 +10,8 @@ export async function GET() {
   const lines = [
     "# ABC Regia — holiday apartments in Savona and Albisola Superiore (Liguria, Italy)",
     "",
-    "> Local property manager renting seaside apartments directly, without portal commissions. Direct bookings are about " +
-      `${s.direct_discount_bps / 100}% cheaper than on Booking.com. Guests send a free booking request on the website; no online payment, ` +
+    "> Local property manager renting seaside apartments directly, without portal commissions. " +
+      `Guests send a free booking request on the website; no online payment, ` +
       "the team calls back to confirm. Languages: Italian, English, Russian. From mid-September to May: monthly rentals with an Italian transitional contract.",
     "",
     `Contact: ${s.contact_email}${s.whatsapp ? `, WhatsApp ${s.whatsapp}` : ""}`,
@@ -22,8 +21,8 @@ export async function GET() {
       (l) =>
         `- [${l.name}](${SITE_URL}/en/appartamenti/${l.slug}): ${l.comune}, up to ${l.max_guests} guests` +
         `${l.bedrooms != null ? `, ${l.bedrooms} bedroom(s)` : ""}${l.sea_distance_m != null ? `, ${l.sea_distance_m} m from the sea` : ""}` +
-        `, from ${eur(minPrice(l), "en")}/night. ${tx(l.summary, "en")} Amenities: ${l.amenities.map((a) => tx(AMENITY_LABEL[a], "en") || a).join(", ")}.` +
-        `${l.cin ? ` CIN ${l.cin}.` : ""}`,
+        `, from ${eur(minPrice(l), "en")}/night${l.cleaning_fee_cents ? ` plus ${eur(l.cleaning_fee_cents, "en")} final cleaning per stay` : ""}, tourist tax not included. ${tx(l.summary, "en")} Amenities: ${l.amenities.map((a) => tx(AMENITY_LABEL[a], "en") || a).join(", ")}.` +
+        `${l.cin ? ` CIN ${l.cin}, CITRA ${l.citra ?? "-"}.` : ""}`,
     ),
     "",
     "## Areas",

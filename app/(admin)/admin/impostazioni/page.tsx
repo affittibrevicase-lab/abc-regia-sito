@@ -19,12 +19,13 @@ export default async function Settings() {
       <SaveForm action={saveSettings} className="space-y-6">
       <section className="card grid gap-4 p-5 sm:grid-cols-2">
         <label><span className="label">Nome azienda</span><input name="company_name" defaultValue={s.company_name} className="input" /></label>
+        <label><span className="label">Titolare: nome e cognome o ragione sociale</span><input name="legal_name" defaultValue={s.site.legal_name ?? ""} className="input" /></label>
+        <label><span className="label">Indirizzo (sede o domicilio)</span><input name="legal_address" defaultValue={s.site.legal_address ?? ""} className="input" /></label>
         <label><span className="label">P.IVA (quando c&apos;è)</span><input name="company_vat" defaultValue={s.company_vat ?? ""} className="input" /></label>
         <label><span className="label">Email pubblica</span><input name="contact_email" type="email" required defaultValue={s.contact_email} className="input" /></label>
         <label><span className="label">Email dove arrivano le richieste</span><input name="notify_email" type="email" defaultValue={s.notify_email ?? ""} className="input" /></label>
         <label><span className="label">WhatsApp per gli ospiti</span><input name="whatsapp" type="tel" placeholder="+39 333 1234567" defaultValue={s.whatsapp ?? ""} className="input" /></label>
         <label><span className="label">Telefono</span><input name="phone" defaultValue={s.phone ?? ""} className="input" /></label>
-        <label><span className="label">Quanto costa meno che su Booking (%)</span><input name="direct_discount" inputMode="decimal" defaultValue={s.direct_discount_bps / 100} className="input" /></label>
       </section>
       <section className="card space-y-3 p-5">
         <h2 className="font-semibold">Imposta di soggiorno</h2>

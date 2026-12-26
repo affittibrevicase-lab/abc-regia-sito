@@ -12,7 +12,6 @@ export type Quote = {
   tourist_tax_cents: number;
   tourist_tax_known: boolean;
   total_cents: number;
-  booking_compare_cents: number; // estimated price on Booking for the same stay
   min_nights: number;
 };
 
@@ -20,7 +19,7 @@ export type QuoteError = "dates" | "min_nights" | "busy" | "guests";
 
 /** The part of an apartment that prices a stay. */
 export type Bookable = Pick<Listing, "id" | "slug" | "name" | "comune" | "max_guests" | "base_price_cents" | "cleaning_fee_cents" | "min_nights" | "season_prices">;
-export type PriceSettings = Pick<SiteSettings, "tourist_tax" | "direct_discount_bps">;
+export type PriceSettings = Pick<SiteSettings, "tourist_tax">;
 
 export function nightlyPrice(listing: Bookable, date: string): { cents: number; min: number } {
   const sp = listing.season_prices.find((p) => p.start_date <= date && date <= p.end_date);
@@ -70,8 +69,6 @@ export function computeQuote(
   }
 
   const total = stay - discount + listing.cleaning_fee_cents + taxCents;
-  const d = settings.direct_discount_bps;
-  const compare = d > 0 && d < 10000 ? Math.round((stay + listing.cleaning_fee_cents) / (1 - d / 10000)) : 0;
 
   return {
     ok: true,
@@ -85,7 +82,6 @@ export function computeQuote(
       tourist_tax_cents: taxCents,
       tourist_tax_known: taxKnown,
       total_cents: total,
-      booking_compare_cents: compare,
       min_nights: minNights,
     },
   };
@@ -98,4 +94,8 @@ export function eur(cents: number, lang = "it"): string {
     currency: "EUR",
     maximumFractionDigits: cents % 100 === 0 ? 0 : 2,
   }).format(cents / 100);
+}
+
+export function minPrice(l: Pick<Listing, "base_price_cents" | "season_prices">) {
+  return Math.min(l.base_price_cents, ...l.season_prices.map((p) => p.price_cents));
 }
