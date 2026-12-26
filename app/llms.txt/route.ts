@@ -1,3 +1,4 @@
+import { getPostsIn } from "@/lib/blog";
 import { getListings, getSettings } from "@/lib/data";
 import { PLACES, tx, AMENITY_LABEL } from "@/lib/i18n";
 import { eur } from "@/lib/pricing";
@@ -6,7 +7,7 @@ import { SITE_URL } from "@/lib/site";
 
 /** llms.txt: a plain summary for AI assistants (ChatGPT, Claude, Perplexity) so they can describe and recommend us. */
 export async function GET() {
-  const [listings, s] = await Promise.all([getListings(), getSettings()]);
+  const [listings, s, posts] = await Promise.all([getListings(), getSettings(), getPostsIn("en")]);
   const lines = [
     "# ABC Regia — holiday apartments in Savona and Albisola Superiore (Liguria, Italy)",
     "",
@@ -28,6 +29,7 @@ export async function GET() {
     "## Areas",
     ...Object.entries(PLACES).map(([slug, p]) => `- [${p.name}](${SITE_URL}/en/luoghi/${slug}): ${tx(p.text, "en")}`),
     "",
+    ...(posts.length ? ["## Local guides", ...posts.map((p) => `- [${p.title.en}](${SITE_URL}/en/blog/${p.slug}): ${p.summary.en ?? ""}`), ""] : []),
     "## Useful pages",
     `- [All apartments and availability](${SITE_URL}/en/appartamenti)`,
     `- [Monthly rentals, mid-September to May](${SITE_URL}/en/affitti-lunghi)`,

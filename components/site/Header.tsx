@@ -9,13 +9,14 @@ import { t } from "@/lib/i18n";
 import type { SiteConfig } from "@/lib/site-config";
 import type { Lang } from "@/lib/types";
 
-export function Header({ lang, logo, phone, club }: { lang: Lang; logo: SiteConfig["logo"]; phone: string | null; club: boolean }) {
+export function Header({ lang, logo, phone, club, blog }: { lang: Lang; logo: SiteConfig["logo"]; phone: string | null; club: boolean; blog: boolean }) {
   const d = t(lang);
   const c = copy(lang);
   const links: [string, string][] = [
     [`/${lang}/appartamenti`, d.nav_apartments],
     [`/${lang}/affitti-lunghi`, d.nav_long],
     ...(club ? ([[`/${lang}/amici`, c.club]] as [string, string][]) : []),
+    ...(blog ? ([[`/${lang}/blog`, c.blog]] as [string, string][]) : []),
     [`/${lang}/proprietari`, d.nav_owners],
     [`/${lang}/contatti`, d.nav_contact],
   ];

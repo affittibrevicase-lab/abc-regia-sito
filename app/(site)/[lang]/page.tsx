@@ -8,6 +8,8 @@ import { HomeSearch } from "@/components/site/HomeSearch";
 import { Icon } from "@/components/site/Icon";
 import { cardData } from "@/components/site/ListingCard";
 import { Pic } from "@/components/Pic";
+import { ArticleGrid } from "@/components/site/ArticleCard";
+import { getPostsIn } from "@/lib/blog";
 import { getClub } from "@/lib/club";
 import { clubCopy, copy } from "@/lib/copy";
 import { coverPhoto, heroPhoto } from "@/lib/covers";
@@ -31,7 +33,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   const d = t(lang);
-  const [listings, settings, club] = await Promise.all([getListings(), getSettings(), getClub()]);
+  const [listings, settings, club, posts] = await Promise.all([getListings(), getSettings(), getClub(), getPostsIn(lang)]);
   const { site } = settings;
   const c = club ? clubCopy(lang, club) : copy(lang);
   const hero = heroPhoto(listings, site);
@@ -135,6 +137,17 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
           </span>
         </Link>
       </section>
+
+      {posts.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pt-14">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="text-[1.7rem] leading-tight md:text-4xl">{c.blog_title}</h2>
+            <Link href={`/${lang}/blog`} className="btn-ghost hidden shrink-0 sm:flex">{c.blog_all}<Icon name="arrow" /></Link>
+          </div>
+          <ArticleGrid posts={posts.slice(0, 3)} lang={lang} below />
+          <Link href={`/${lang}/blog`} className="btn-ghost mt-5 w-full sm:hidden">{c.blog_all}<Icon name="arrow" /></Link>
+        </section>
+      )}
 
       <section className="mx-auto max-w-3xl px-4 pt-14">
         <h2 className="text-[1.7rem] leading-tight md:text-4xl">{d.faq_title}</h2>

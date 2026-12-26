@@ -16,6 +16,7 @@ const NAV = [
   ["/admin/case", "Case e prezzi"],
   ["/admin/vetrina", "Vetrina"],
   ["/admin/inverno", "Inverno"],
+  ["/admin/blog", "Blog"],
   ["/admin/promo", "Codici sconto"],
   ["/admin/impostazioni", "Impostazioni"],
 ];
