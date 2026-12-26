@@ -2,7 +2,6 @@ import type { SiteConfig } from "./site-config";
 import type { Listing, Photo } from "./types";
 
 // Starting photos, used until the manager chooses her own in /admin/vetrina: a piece of the photo's file name.
-const HERO = "villacattaneo-01";
 const COVERS: Record<string, string> = {
   "casa-balbi-al-mare": "casabalbi-13",
   "villa-cattaneo": "villacattaneo-04",
@@ -23,9 +22,8 @@ export function photosCoverFirst(l: Listing, site: SiteConfig): Photo[] {
   return [...l.photos].sort((a, b) => Number(b.url === cover) - Number(a.url === cover));
 }
 
-/** The big photo at the top of the home page. */
+/** The photo the manager chose for the top of the home page; null = the background video. */
 export function heroPhoto(listings: Listing[], site: SiteConfig): string | null {
   const all = listings.flatMap((l) => l.photos).map((p) => p.url);
-  if (site.hero && all.includes(site.hero)) return site.hero;
-  return all.find((u) => u.includes(HERO)) ?? all[0] ?? null;
+  return site.hero && all.includes(site.hero) ? site.hero : null;
 }
