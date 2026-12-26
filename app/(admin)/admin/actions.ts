@@ -3,10 +3,13 @@ import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import type { SaveResult } from "@/components/admin/SaveForm";
 import { requireAdmin } from "@/lib/admin-auth";
-import { isValidDay } from "@/lib/dates";
+import { isValidDay, todayRome } from "@/lib/dates";
 import { parseImportUrls } from "@/lib/portals";
 import { syncAllIcal } from "@/lib/ical-sync";
+import { removePost, writePost } from "@/lib/blog";
+import { hasLang, slugify, SLUG, type Post } from "@/lib/blog-text";
 import { updateSiteConfig } from "@/lib/admin-config";
+import { LANGS, PLACES } from "@/lib/i18n";
 import { joinConfig, splitConfig } from "@/lib/site-config";
 
 const str = (f: FormData, k: string) => {
@@ -63,6 +66,7 @@ function explain(e: unknown): string {
   const m = e instanceof Error ? e.message : String((e as { message?: unknown })?.message ?? "");
   if (m.startsWith("Demo:")) return m;
   if (/duplicate key.*slug/.test(m)) return "Questo indirizzo web (slug) è già usato da un'altra casa.";
+  if (/already exists/i.test(m)) return "Esiste già un articolo con questo titolo: cambia il titolo.";
   if (/slug_check/.test(m)) return "Indirizzo web: solo lettere minuscole, numeri e trattini.";
   if (/cin_check/.test(m)) return "Il CIN non è nel formato giusto (esempio: IT009004C2F766TFNX).";
   if (/whatsapp_check/.test(m)) return "WhatsApp: scrivi il numero con il prefisso, per esempio +39 333 1234567.";
@@ -330,6 +334,40 @@ export async function saveWinter(f: FormData): Promise<SaveResult> {
     await updateSiteConfig(c, (s) => ({ ...s, ...dates, homes: { ...s.homes, ...Object.fromEntries(homes.map(([id, h]) => [id, { ...s.homes[id], ...h }])) } }));
     done(["/admin/inverno"]);
   });
+}
+
+/** `slug` is null for a new article: its web address is made from the title and then stays, so that links keep working. */
+export async function savePost(slug: string | null, f: FormData): Promise<SaveResult> {
+  return attempt(async () => {
+    await db();
+    const post: Post = {
+      slug: slug ?? "",
+      published: f.get("published") === "on",
+      published_on: str(f, "published_on") ?? todayRome(),
+      updated_at: new Date().toISOString(),
+      comune: Object.values(PLACES).find((p) => p.comune === str(f, "comune"))?.comune ?? null,
+      cover: str(f, "cover"),
+      title: i18n(f, "title"),
+      summary: i18n(f, "summary"),
+      body: i18n(f, "body"),
+    };
+    const title = post.title.it || post.title.en || post.title.ru;
+    if (!title) throw new FormError("Scrivi il titolo.");
+    if (!isValidDay(post.published_on)) throw new FormError("La data non è valida.");
+    if (post.published && !LANGS.some((l) => hasLang(post, l))) throw new FormError("Per pubblicare servono titolo e testo in almeno una lingua.");
+    if (!slug) post.slug = slugify(title);
+    if (!SLUG.test(post.slug)) throw new FormError("Il titolo deve contenere almeno una lettera o un numero.");
+    await writePost(post, !slug);
+    done(["/admin/blog"]);
+    if (!slug) redirect(`/admin/blog/${post.slug}?nuovo=1`);
+  });
+}
+
+export async function deletePost(slug: string) {
+  await db();
+  await removePost(slug);
+  done(["/admin/blog"]);
+  redirect("/admin/blog");
 }
 
 export async function syncNow() {

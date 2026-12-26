@@ -8,6 +8,7 @@ import { BottomNav } from "@/components/site/BottomNav";
 import { Footer } from "@/components/site/Footer";
 import { WhatsAppButton } from "@/components/site/WhatsAppButton";
 import { LANGS, isLang, t } from "@/lib/i18n";
+import { getPostsIn } from "@/lib/blog";
 import { copy } from "@/lib/copy";
 import { getClub } from "@/lib/club";
 import { getSettings } from "@/lib/data";
@@ -38,13 +39,13 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
   if (!isLang(lang)) notFound();
   const d = t(lang);
   const c = copy(lang);
-  const [settings, club] = await Promise.all([getSettings(), getClub()]);
+  const [settings, club, posts] = await Promise.all([getSettings(), getClub(), getPostsIn(lang)]);
   return (
     <html lang={lang} className={golos.variable}>
       <body className="site flex min-h-screen flex-col font-sans antialiased">
-        <Header lang={lang} phone={settings.phone} logo={settings.site.logo} club={!!club} />
+        <Header lang={lang} phone={settings.phone} logo={settings.site.logo} club={!!club} blog={posts.length > 0} />
         <main className="flex-1">{children}</main>
-        <Footer lang={lang} settings={settings} />
+        <Footer lang={lang} settings={settings} blog={posts.length > 0} />
         <BottomNav
           label={c.menu}
           items={[

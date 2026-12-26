@@ -5,7 +5,7 @@ import { copy } from "@/lib/copy";
 import { t } from "@/lib/i18n";
 import type { Lang, SiteSettings } from "@/lib/types";
 
-export function Footer({ lang, settings }: { lang: Lang; settings: SiteSettings }) {
+export function Footer({ lang, settings, blog }: { lang: Lang; settings: SiteSettings; blog: boolean }) {
   const d = t(lang);
   const link = "flex min-h-11 items-center hover:underline";
   return (
@@ -26,6 +26,7 @@ export function Footer({ lang, settings }: { lang: Lang; settings: SiteSettings 
         <div>
           <Link href={`/${lang}/appartamenti`} className={link}>{d.nav_apartments}</Link>
           <Link href={`/${lang}/affitti-lunghi`} className={link}>{d.nav_long}</Link>
+          {blog && <Link href={`/${lang}/blog`} className={link}>{copy(lang).blog}</Link>}
           <Link href={`/${lang}/proprietari`} className={link}>{d.nav_owners}</Link>
           <Link href={`/${lang}/privacy`} className={link}>{d.privacy_title}</Link>
         </div>

@@ -1,21 +1,12 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { resizePhoto } from "@/lib/resize-photo";
 
 /** Resizes photos in the browser (max 2000 px, JPEG) and uploads them one by one. */
 export function PhotoUploader({ listingId, slug, demo }: { listingId: string; slug: string; demo: boolean }) {
   const [busy, setBusy] = useState<string | null>(null);
   const router = useRouter();
-
-  async function resize(file: File): Promise<Blob> {
-    const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bmp.width * scale);
-    canvas.height = Math.round(bmp.height * scale);
-    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    return new Promise((res) => canvas.toBlob((b) => res(b!), "image/jpeg", 0.82));
-  }
 
   async function onFiles(files: FileList | null) {
     if (!files?.length || demo) return;
@@ -27,7 +18,7 @@ export function PhotoUploader({ listingId, slug, demo }: { listingId: string; sl
         const fd = new FormData();
         fd.set("listing_id", listingId);
         fd.set("slug", slug);
-        fd.set("file", await resize(list[i]), "foto.jpg");
+        fd.set("file", await resizePhoto(list[i]), "foto.jpg");
         const res = await fetch("/api/admin/upload", { method: "POST", body: fd });
         if (!(await res.json().catch(() => null))?.ok) failed.push(list[i].name);
       } catch {

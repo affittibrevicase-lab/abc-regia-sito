@@ -10,9 +10,9 @@ export function register() {
 async function warmPhotos() {
   const base = `http://127.0.0.1:${process.env.PORT || 3000}`;
   const text = (url: string) => fetch(url, { signal: AbortSignal.timeout(60_000) }).then((r) => (r.ok ? r.text() : ""));
-  const slugs = new Set((await text(`${base}/sitemap.xml`)).match(/\/it\/appartamenti\/[a-z0-9-]+/g) ?? []);
+  const slugs = new Set((await text(`${base}/sitemap.xml`)).match(/\/it\/(?:appartamenti|blog)\/[a-z0-9-]+/g) ?? []);
   const photos = new Set<string>();
-  for (const path of ["/it", "/it/appartamenti", ...slugs]) {
+  for (const path of ["/it", "/it/appartamenti", "/it/blog", ...slugs]) {
     const html = (await text(base + path)).replaceAll("&amp;", "&").replaceAll("\\u0026", "&");
     for (const [, url] of html.matchAll(/\/_next\/image\?url=([^&"\s]+)/g)) photos.add(url);
     // Photos further along a gallery are only listed in the page's data.
