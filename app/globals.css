@@ -49,10 +49,13 @@ body { color: var(--color-ink); background: #fff; }
 .site :focus-visible { outline: 3px solid var(--color-g-blue); outline-offset: 2px; }
 .site :is(a, button, summary, label, select) { touch-action: manipulation; }
 
-/* The hero photo fades into white where the text stands: on top on phones, on the left on wide screens. */
-.hero-fade { background: linear-gradient(180deg, #fff 20%, rgb(255 255 255 / 0.85) 38%, rgb(255 255 255 / 0) 64%); }
+/* Home page: the video, its still or the chosen photo, darkened just enough for white text. */
+.hero-media { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
+.hero-shade { background: linear-gradient(180deg, rgb(8 24 48 / 0.62), rgb(8 24 48 / 0.42) 45%, rgb(8 24 48 / 0.08) 80%); }
 @media (min-width: 768px) {
-  .hero-fade { background: linear-gradient(90deg, #fff 0, rgb(255 255 255 / 0.92) 28%, rgb(255 255 255 / 0) 62%); }
+  .hero-media { object-position: 50% 45%; }
+  .hero-shade { background: linear-gradient(90deg, rgb(8 24 48 / 0.72), rgb(8 24 48 / 0.45) 45%, rgb(8 24 48 / 0.05) 80%); }
 }
+.hero-text { text-shadow: 0 1px 12px rgb(8 24 48 / 0.55); }
 .no-bar { scrollbar-width: none; }
 .no-bar::-webkit-scrollbar { display: none; }

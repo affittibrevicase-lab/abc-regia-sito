@@ -4,6 +4,7 @@ import { getListings, getSettings } from "@/lib/data";
 import { FAQ, PLACES, isLang, t, tx } from "@/lib/i18n";
 import { CardGrid } from "@/components/site/ApartmentsList";
 import { FaqList } from "@/components/site/FaqList";
+import { HeroVideo } from "@/components/site/HeroVideo";
 import { HomeSearch } from "@/components/site/HomeSearch";
 import { Icon } from "@/components/site/Icon";
 import { cardData } from "@/components/site/ListingCard";
@@ -70,22 +71,26 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         }}
       />
 
-      <section className="relative isolate">
-        <div className="absolute inset-x-0 top-0 -z-10 h-[400px] overflow-hidden md:h-[460px]">
-          {/* On phones the photo sits under the text, on wide screens it fills the whole width. */}
-          <div className="absolute inset-x-0 bottom-0 h-[330px] md:h-full">
-            {hero && <Pic src={hero} alt="" first sizes="(min-width: 768px) 100vw, 85vw" className="object-cover md:object-[50%_42%]" />}
+      <section>
+        <div className="relative isolate h-[clamp(340px,56svh,480px)] overflow-hidden bg-[#33475c] text-white md:h-[clamp(430px,60svh,640px)]">
+          <div className="absolute inset-0">
+            {hero ? (
+              <>
+                <Pic src={hero} alt="" first sizes="(min-width: 768px) 100vw, 85vw" />
+                <div className="hero-shade absolute inset-0" />
+              </>
+            ) : (
+              <HeroVideo pause={c.video_pause} play={c.video_play} />
+            )}
           </div>
-          <div className="hero-fade absolute inset-0" />
-        </div>
-        <div className="mx-auto max-w-6xl px-4">
-          <div className="h-[330px] pt-7 md:flex md:h-[380px] md:max-w-[520px] md:flex-col md:justify-center md:pt-0">
-            <h1 className="text-[2.1rem] leading-[1.1] md:text-[3.4rem]">
-              {c.h1_a}
-              <span className="block text-brand">{c.h1_b}</span>
+          <div className="pointer-events-none relative mx-auto flex h-full max-w-6xl flex-col px-4 pt-7 md:justify-center md:pt-0 md:pb-16">
+            <h1 className="hero-text pr-10 text-[2.1rem] leading-[1.1] md:text-[3.6rem]">
+              {c.h1_a} <span className="block">{c.h1_b}</span>
             </h1>
-            <p className="mt-3 max-w-[44ch] text-[16px] leading-snug md:mt-4 md:max-w-[36ch] md:text-lg">{d.hero_sub}</p>
+            <p className="hero-text mt-3 max-w-[40ch] text-[16px] leading-snug font-medium md:mt-4 md:max-w-[38ch] md:text-xl">{d.hero_sub}</p>
           </div>
+        </div>
+        <div className="relative mx-auto -mt-14 max-w-6xl px-4 md:-mt-20">
           <HomeSearch lang={lang} d={d} c={c} season={defaultSeason(todayRome(), site)} months={longStayMonths(todayRome())} />
         </div>
       </section>

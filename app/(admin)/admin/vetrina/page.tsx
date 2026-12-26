@@ -13,7 +13,7 @@ export default async function Showcase() {
       <div>
         <h1 className="text-2xl font-semibold">Vetrina: la pagina iniziale</h1>
         <p className="mt-1 text-sm text-muted">
-          Scegli la foto grande in alto e, per ogni casa, la foto della scheda, la distanza dal mare e gli ospiti. Con le frecce cambi l&apos;ordine.
+          Scegli il video o una foto in alto e, per ogni casa, la foto della scheda, la distanza dal mare e gli ospiti. Con le frecce cambi l&apos;ordine.
           {drafts > 0 && <> Le case in bozza ({drafts}) non compaiono: pubblicale in <Link href="/admin/case" className="text-brand">Case e prezzi</Link>.</>}
         </p>
       </div>

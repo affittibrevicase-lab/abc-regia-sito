@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
 import { Pic } from "@/components/Pic";
+import { HERO_VIDEO } from "@/components/site/HeroVideo";
 import { SaveForm, type SaveResult } from "./SaveForm";
 
 type Home = { id: string; name: string; photos: string[]; cover: string | null; sea: number | null; guests: number };
 
-/** Home page: the big photo at the top, then order, card photo, distance from the sea and guests of each apartment. */
+/** Home page: the video or photo at the top, then order, card photo, distance from the sea and guests of each apartment. */
 export function ShowcaseEditor({ homes: initial, hero: initialHero, action }: { homes: Home[]; hero: string | null; action: (f: FormData) => Promise<SaveResult> }) {
   const [homes, setHomes] = useState(initial);
   const [hero, setHero] = useState(initialHero);
@@ -32,11 +33,12 @@ export function ShowcaseEditor({ homes: initial, hero: initialHero, action }: { 
   return (
     <SaveForm action={action} button="Salva la vetrina" className="space-y-4" buttonClass="sticky bottom-0 z-10 border-t border-line bg-soft py-3">
       <section className="card space-y-3 p-4">
-        <h2 className="text-lg font-semibold">Foto grande in alto</h2>
+        <h2 className="text-lg font-semibold">Video o foto in alto</h2>
         <input type="hidden" name="hero" value={hero ?? ""} />
-        <div className="relative aspect-[2/1] max-w-xl overflow-hidden rounded-xl bg-soft">{hero && <Pic src={hero} alt="" sizes="576px" />}</div>
-        <p className="text-sm text-muted">Meglio una foto orizzontale e luminosa, con il cielo o il mare: il titolo del sito ci sta sopra.</p>
-        <button type="button" className="btn-ghost min-h-11" onClick={() => toggle("hero")}>{choosing === "hero" ? "Chiudi le foto" : "Cambia foto grande"}</button>
+        <div className="relative aspect-[2/1] max-w-xl overflow-hidden rounded-xl bg-soft">{hero ? <Pic src={hero} alt="" sizes="576px" /> : <video src={`${HERO_VIDEO}-wide.mp4`} poster={`${HERO_VIDEO}-wide.webp`} muted loop autoPlay playsInline className="h-full w-full object-cover" />}</div>
+        <p className="text-sm text-muted">Ora in alto c’è {hero ? "una foto" : "il video del mare"}. Se scegli una foto, meglio orizzontale, con il cielo o il mare: il titolo del sito ci sta sopra.</p>
+        <button type="button" className="btn-ghost min-h-11" onClick={() => toggle("hero")}>{choosing === "hero" ? "Chiudi le foto" : "Usa una foto"}</button>
+        {hero && <button type="button" className="btn-ghost ml-2 min-h-11" onClick={() => setHero(null)}>Torna al video</button>}
         {choosing === "hero" && pick(homes.flatMap((h) => h.photos), hero, setHero)}
       </section>
       {homes.map((h, i) => (
