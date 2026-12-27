@@ -126,6 +126,13 @@ export function PostForm({ post, photos, today }: { post: Post | null; photos: s
             </button>
           </div>
           <div className="grid content-start gap-3 sm:grid-cols-2">
+            <label className="sm:col-span-2">
+              <span className="label">Per chi è l&apos;articolo</span>
+              <select name="section" defaultValue={post?.section ?? ""} className="input min-h-11">
+                <option value="">Per gli ospiti (Blog)</option>
+                <option value="proprietari">Per i proprietari (Consigli)</option>
+              </select>
+            </label>
             <label>
               <span className="label">Città (case alla fine dell&apos;articolo)</span>
               <select name="comune" defaultValue={post?.comune ?? ""} className="input min-h-11">
@@ -158,7 +165,7 @@ export function PostForm({ post, photos, today }: { post: Post | null; photos: s
           {LANGS.map((l) => (
             <div key={l} hidden={l !== lang} className="space-y-4">
               <label className="block">
-                <span className="label">Titolo: scrivilo come lo cercherebbe un ospite su Google</span>
+                <span className="label">Titolo: scrivilo come lo cercherebbe chi legge su Google</span>
                 <input name={`title_${l}`} value={title[l]} maxLength={120} onChange={(e) => setTitle((t) => ({ ...t, [l]: e.target.value }))} className="input min-h-11 text-lg font-medium" />
               </label>
               <label className="block">

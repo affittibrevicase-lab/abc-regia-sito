@@ -346,6 +346,7 @@ export async function savePost(slug: string | null, f: FormData): Promise<SaveRe
       published_on: str(f, "published_on") ?? todayRome(),
       updated_at: new Date().toISOString(),
       comune: Object.values(PLACES).find((p) => p.comune === str(f, "comune"))?.comune ?? null,
+      ...(str(f, "section") === "proprietari" ? { section: "proprietari" as const } : {}),
       cover: str(f, "cover"),
       title: i18n(f, "title"),
       summary: i18n(f, "summary"),

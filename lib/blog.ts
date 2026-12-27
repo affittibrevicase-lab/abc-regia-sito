@@ -30,8 +30,8 @@ export async function readAllPosts(): Promise<Post[]> {
   return posts.sort((a, b) => b.published_on.localeCompare(a.published_on) || a.slug.localeCompare(b.slug));
 }
 
-/** Published articles. If they can't be read, the rest of the site must still open. */
-export const getPosts = cache(async (): Promise<Post[]> => {
+/** Published articles of both parts of the site. If they can't be read, the rest must still open. */
+const published = cache(async (): Promise<Post[]> => {
   try {
     return (await readAllPosts()).filter((p) => p.published);
   } catch (e) {
@@ -40,7 +40,13 @@ export const getPosts = cache(async (): Promise<Post[]> => {
   }
 });
 
+/** The guests' blog. */
+export const getPosts = async () => (await published()).filter((p) => p.section !== "proprietari");
 export const getPostsIn = async (lang: Lang) => (await getPosts()).filter((p) => hasLang(p, lang));
+
+/** Tips for owners. */
+export const getOwnerPosts = async () => (await published()).filter((p) => p.section === "proprietari");
+export const getOwnerPostsIn = async (lang: Lang) => (await getOwnerPosts()).filter((p) => hasLang(p, lang));
 
 /** `create` refuses to overwrite an article that has the same address. */
 export async function writePost(post: Post, create: boolean) {

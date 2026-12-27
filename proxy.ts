@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE, isValidToken } from "@/lib/admin-session";
+import { isOwnerPath } from "@/lib/owners";
 import { currentLock, hasLockToken, LOCK_COOKIE, lockPage } from "@/lib/site-lock";
 
 export async function proxy(request: NextRequest) {
@@ -11,11 +12,13 @@ export async function proxy(request: NextRequest) {
     }
     return NextResponse.next();
   }
-  if (!(await mayEnter(request))) return lockPage(pathname, false);
+  const inside = await mayEnter(request);
+  const ownersOnly = !inside && !!(await currentLock()).owners_open;
+  if (!inside && !(ownersOnly && (pathname === "/" || isOwnerPath(pathname)))) return lockPage(pathname, false);
   if (pathname === "/") {
     const al = (request.headers.get("accept-language") || "").toLowerCase();
     const lang = al.startsWith("ru") ? "ru" : al.startsWith("it") || !al ? "it" : "en";
-    return NextResponse.redirect(new URL(`/${lang}`, request.url));
+    return NextResponse.redirect(new URL(ownersOnly ? `/${lang}/proprietari` : `/${lang}`, request.url));
   }
   return NextResponse.next();
 }
