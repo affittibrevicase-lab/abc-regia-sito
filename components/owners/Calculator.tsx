@@ -17,7 +17,6 @@ export function Calculator({ lang, c }: { lang: Lang; c: OwnersCopy }) {
   const minus = [
     [c.calc_cleaning, e.cleaning, "bg-[#8fb3ea]"],
     [c.calc_portal, e.portal, "bg-[#5f6f8c]"],
-    [c.calc_fee, e.fee, "bg-red"],
   ] as const;
   const range = "mt-1 h-11 w-full cursor-pointer accent-brand";
 

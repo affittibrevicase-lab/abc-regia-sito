@@ -46,7 +46,6 @@ export default async function OwnersLayout({ children, params }: LayoutProps<"/[
   const links: [string, string][] = [
     [`${home}#servizi`, c.nav_services],
     [`${home}#calcolo`, c.nav_calc],
-    [`${home}#costi`, c.nav_fee],
     [`${home}/home-staging`, c.nav_staging],
     [`${home}/consigli`, c.nav_tips],
     [`${home}#contatti`, c.nav_contact],

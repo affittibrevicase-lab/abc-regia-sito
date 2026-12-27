@@ -99,31 +99,6 @@ export default async function Owners({ params }: PageProps<"/[lang]/proprietari"
         </div>
       </section>
 
-      <section id="costi" className={SECTION}>
-        <h2 className={H2}>{c.fee_title}</h2>
-        <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-12">
-          <div>
-            <p className="text-[2.6rem] leading-none font-bold text-brand md:text-6xl">{c.fee_big}</p>
-            <p className="mt-3 md:text-lg">{c.fee_sub}</p>
-            <h3 className="mt-6 text-lg">{c.fee_in_t}</h3>
-            <ul className="mt-2 space-y-2">
-              {c.fee_in.map((x) => <li key={x} className="flex gap-3"><Icon name="check" className="mt-0.5 h-5 w-5 text-brand" />{x}</li>)}
-            </ul>
-            <h3 className="mt-6 text-lg">{c.fee_out_t}</h3>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">{c.fee_out.map((x) => <li key={x}>{x}</li>)}</ul>
-          </div>
-          <div className="h-fit rounded-2xl border border-line p-5 md:p-6">
-            <h3 className="text-xl">{c.fee_ex}</h3>
-            <dl className="mt-3 divide-y divide-line">
-              {c.fee_rows.map(([k, v]) => (
-                <div key={k} className="flex justify-between gap-4 py-3"><dt>{k}</dt><dd className="font-semibold whitespace-nowrap">{v}</dd></div>
-              ))}
-              <div className="flex items-baseline justify-between gap-4 pt-4 text-lg font-bold"><dt>{c.fee_net[0]}</dt><dd className="text-3xl whitespace-nowrap text-brand">{c.fee_net[1]}</dd></div>
-            </dl>
-          </div>
-        </div>
-      </section>
-
       <section className={SECTION}>
         <h2 className={H2}>{c.steps_title}</h2>
         <Steps items={c.steps} />

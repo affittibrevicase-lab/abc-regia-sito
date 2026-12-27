@@ -36,7 +36,7 @@ export async function POST(req: Request) {
       return Response.json({ ok: false }, { status: 500 });
     }
   } else console.log("[demo] proprietario", b);
-  const text = `Nuovo proprietario dal sito\n${b.full_name}\nTel: ${b.phone ?? "-"}\nEmail: ${b.email ?? "-"}\n${b.comune}${b.bedrooms != null ? `, camere: ${b.bedrooms}` : ""}${b.estimate_cents != null ? `\nCalcolo sul sito, netto estate: ${eur(b.estimate_cents)}` : ""}\n${b.message}`;
+  const text = `Nuovo proprietario dal sito\n${b.full_name}\nTel: ${b.phone ?? "-"}\nEmail: ${b.email ?? "-"}\n${b.comune}${b.bedrooms != null ? `, camere: ${b.bedrooms}` : ""}${b.estimate_cents != null ? `\nCalcolo sul sito, estate, prima del compenso: ${eur(b.estimate_cents)}` : ""}\n${b.message}`;
   const s = await getSettings();
   await Promise.all([sendEmail(s.notify_email || process.env.NOTIFY_EMAIL || s.contact_email, `Nuovo proprietario: ${b.full_name}`, text, b.email ?? undefined), sendTelegram(`🔑 ${text}`)]);
   return Response.json({ ok: true });

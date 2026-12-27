@@ -32,18 +32,15 @@ export const SEASON_NIGHTS = 153;
 const STAY_NIGHTS = 5;
 const CLEANING_CENTS = 8000;
 const PORTAL = 0.2;
-/** The higher of our two fees, so that the result is never better than the contract. */
-const FEE = 0.25;
 
-export type Estimate = { gross: number; cleaning: number; portal: number; fee: number; net: number };
+export type Estimate = { gross: number; cleaning: number; portal: number; net: number };
 
-/** What is left for the owner before taxes and bills, in cents: plain arithmetic on the owner's own numbers, not a forecast. */
+/** What is left before taxes, bills and our fee (the pages must say so), in cents: plain arithmetic on the owner's own numbers, not a forecast. */
 export function estimateSeason(nightCents: number, nights: number): Estimate {
   const gross = nightCents * nights;
   const cleaning = Math.min(gross, Math.ceil(nights / STAY_NIGHTS) * CLEANING_CENTS);
   const portal = Math.min(gross - cleaning, Math.round(gross * PORTAL));
-  const fee = Math.round((gross - cleaning - portal) * FEE);
-  return { gross, cleaning, portal, fee, net: gross - cleaning - portal - fee };
+  return { gross, cleaning, portal, net: gross - cleaning - portal };
 }
 
 /** The last result on the calculator, sent along with the request form on the same page. */
