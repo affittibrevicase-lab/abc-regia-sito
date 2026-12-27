@@ -46,4 +46,4 @@ npm run dev                  # http://localhost:3000
 ## Часть для владельцев
 `/[lang]/proprietari`, `/home-staging`, `/consigli`, `/privacy` внутри неё: своё меню без ссылок на гостевые страницы (`app/(owners)`), тексты в
 `lib/owners-copy.ts`, города и формула калькулятора в `lib/owners.ts`, фото обычными файлами в `public/owners` (не через `/_next/image`, он закрыт паролем).
-Заявки: Панель → Proprietari. Советы пишутся в `/admin/blog` с пометкой «Per i proprietari», в JSON это `"section": "proprietari"`.
+Заявки: Панель → Proprietari. Советы пишутся в `/admin/blog` с пометкой «Per i proprietari», в JSON это `"section": "proprietari"`, файлы лежат в папке `consigli/` того же бакета.
