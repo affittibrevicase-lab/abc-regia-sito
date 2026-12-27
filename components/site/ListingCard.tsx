@@ -3,14 +3,14 @@ import { Icon } from "./Icon";
 import { Pic } from "@/components/Pic";
 import { copy } from "@/lib/copy";
 import { coverPhoto } from "@/lib/covers";
-import { bedroomsLabel, guestsLabel, seaLabel } from "@/lib/facts";
+import { bedroomsLabel, extraCosts, guestsLabel, seaLabel } from "@/lib/facts";
 import { t } from "@/lib/i18n";
-import { eur } from "@/lib/pricing";
+import { eur, minPrice } from "@/lib/pricing";
 import type { SiteConfig } from "@/lib/site-config";
 import type { Lang, Listing } from "@/lib/types";
 
 /** What a card shows; small enough to hand to the browser. */
-export type CardData = { id: string; slug: string; name: string; comune: string; maxGuests: number; cover: string | null; sea: string | null; facts: string; price: string; unit: string };
+export type CardData = { id: string; slug: string; name: string; comune: string; maxGuests: number; cover: string | null; sea: string | null; facts: string; price: string; unit: string; /** What the price leaves out. */ note: string | null };
 
 export function cardData(l: Listing, lang: Lang, site: SiteConfig, rent: "night" | "month" = "night"): CardData {
   const d = t(lang);
@@ -29,6 +29,7 @@ export function cardData(l: Listing, lang: Lang, site: SiteConfig, rent: "night"
     facts: [guestsLabel(l, lang), bedroomsLabel(l, lang)].filter(Boolean).join(", "),
     price,
     unit,
+    note: rent === "night" ? extraCosts(l, lang) : null,
   };
 }
 
@@ -56,11 +57,8 @@ export function ListingCard({ card, lang, query = "", available, first }: { card
           <span><strong className="text-lg">{card.price}</strong> {card.unit}</span>
           <span className="flex min-h-11 items-center gap-2 rounded-xl bg-tint px-4 font-semibold text-brand group-hover:bg-brand group-hover:text-white">{d.details}<Icon name="arrow" /></span>
         </p>
+        {card.note && <p className="mt-2 text-sm text-muted">{card.note}</p>}
       </div>
     </Link>
   );
-}
-
-export function minPrice(l: Listing) {
-  return Math.min(l.base_price_cents, ...l.season_prices.map((p) => p.price_cents));
 }

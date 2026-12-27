@@ -1,4 +1,6 @@
 import type { Lang, Listing } from "./types";
+import { t } from "./i18n";
+import { eur } from "./pricing";
 
 const LOCALE: Record<Lang, string> = { it: "it-IT", en: "en-GB", ru: "ru-RU" };
 
@@ -27,4 +29,10 @@ export function bedroomsLabel(l: Pick<Listing, "bedrooms">, lang: Lang): string 
   if (lang === "ru") return `${n} ${n === 1 ? "спальня" : n >= 2 && n <= 4 ? "спальни" : "спален"}`;
   if (lang === "it") return `${n} ${n === 1 ? "camera" : "camere"}`;
   return `${n} ${n === 1 ? "bedroom" : "bedrooms"}`;
+}
+
+/** What the nightly price leaves out: by consumer law the guest sees it next to the price, not only in the final sum. */
+export function extraCosts(l: Pick<Listing, "cleaning_fee_cents">, lang: Lang): string {
+  const d = t(lang);
+  return [l.cleaning_fee_cents > 0 && d.extra_cleaning.replace("{c}", eur(l.cleaning_fee_cents, lang)), d.extra_tax].filter(Boolean).join(". ") + ".";
 }

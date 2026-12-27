@@ -55,7 +55,7 @@ export type SiteSettings = {
   contact_email: string;
   whatsapp: string | null;
   phone: string | null;
-  direct_discount_bps: number; // how much cheaper than Booking (shown as comparison)
+  direct_discount_bps: number; // no longer shown: a comparison needs real Booking prices, not a formula
   tourist_tax: Partial<Record<Comune, TouristTax>>;
   company_name: string;
   company_vat: string | null;

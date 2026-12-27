@@ -53,10 +53,11 @@ export default async function Winter() {
                 <input name={`price_${l.id}`} inputMode="decimal" defaultValue={price ? price / 100 : ""} placeholder="su richiesta" className="input w-36" aria-label={`Prezzo al mese, ${l.name}`} />
                 € al mese
               </label>
+              <input name={`energy_${l.id}`} maxLength={60} defaultValue={site.homes[l.id]?.energy ?? ""} placeholder="Classe energetica: D, 145 kWh/m² anno" className="input w-full text-sm sm:w-80" aria-label={`Classe energetica, ${l.name}`} />
             </div>
           );
         })}
-        <p className="p-5 text-sm text-muted">Se il prezzo è vuoto, sul sito appare «Prezzo mensile su richiesta».</p>
+        <p className="p-5 text-sm text-muted">Se il prezzo è vuoto, sul sito appare «Prezzo mensile su richiesta». La classe energetica e l&apos;indice si copiano dall&apos;APE: negli annunci sono obbligatori se la casa è affittata almeno 4 mesi l&apos;anno.</p>
       </section>
     </SaveForm>
   );

@@ -5,6 +5,8 @@ export type HomeConfig = {
   /** Let by the month in winter. Missing = yes. */
   winter?: boolean;
   month_price_cents?: number | null;
+  /** From the APE certificate, e.g. "D, 145 kWh/m² anno": required in ads of homes let for four months a year or more. */
+  energy?: string | null;
 };
 export type SiteConfig = {
   logo: { url: string; w: number; h: number } | null;
@@ -14,9 +16,12 @@ export type SiteConfig = {
   winter_from: string;
   winter_to: string;
   homes: Record<string, HomeConfig>; // by listing id
+  /** Who runs the site, by law: person or company and address. Shown in the footer and the privacy notice. */
+  legal_name: string | null;
+  legal_address: string | null;
 };
 
-export const DEFAULT_CONFIG: SiteConfig = { logo: null, hero: null, winter_from: "09-15", winter_to: "01-31", homes: {} };
+export const DEFAULT_CONFIG: SiteConfig = { logo: null, hero: null, winter_from: "09-15", winter_to: "01-31", homes: {}, legal_name: null, legal_address: null };
 
 // The config lives under this key of sito_settings.tourist_tax, the only free-form (JSONB) column of the settings row:
 // new columns need SQL run by hand in Supabase. Every writer of tourist_tax must keep the key.

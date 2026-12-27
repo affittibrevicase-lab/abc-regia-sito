@@ -6,8 +6,9 @@ import { ContactButtons, type Contacts } from "./ContactButtons";
 import { Icon } from "./Icon";
 import { Spinner } from "./SearchBar";
 import { isValidDay, todayRome } from "@/lib/dates";
-import { computeQuote, eur, type Bookable, type PriceSettings } from "@/lib/pricing";
+import { computeQuote, eur, minPrice, type Bookable, type PriceSettings } from "@/lib/pricing";
 import type { Copy } from "@/lib/copy";
+import { extraCosts } from "@/lib/facts";
 import type { Dict } from "@/lib/i18n";
 import type { BusyRange, Lang, Promo } from "@/lib/types";
 
@@ -150,6 +151,7 @@ export function BookingWidget({ lang, d, c, contacts, welcome, listing, settings
     <form onSubmit={submit} className="card p-4 sm:p-5">
       <h2 className="text-2xl">{reachable ? c.book_bar : d.book_title}</h2>
       <p className="mt-1 text-[15px] text-muted">{reachable ? c.book_contact : d.book_note}</p>
+      <p className="mt-3 text-[15px]"><b>{d.from_night} {eur(minPrice(listing), lang)} / {d.per_night}</b> {extraCosts(listing, lang)}</p>
       {welcome && initial.promo && initial.invitedBy && <p className="mt-3 rounded-xl bg-tint p-3 font-semibold break-words">{welcome.replace("{n}", initial.invitedBy)}</p>}
 
       <div className="mt-4">
@@ -213,16 +215,8 @@ export function BookingWidget({ lang, d, c, contacts, welcome, listing, settings
           <Row a={d.cleaning} b={eur(q.cleaning_cents, lang)} />
           <Row a={d.tourist_tax} b={q.tourist_tax_known ? eur(q.tourist_tax_cents, lang) : d.tourist_tax_local} small={!q.tourist_tax_known} />
           <div className="border-t border-line pt-2">
-            <Row a={<b>{d.total}</b>} b={<b className="text-lg">{eur(q.total_cents, lang)}</b>} />
+            <Row a={<b>{q.tourist_tax_known ? d.total : d.total_no_tax}</b>} b={<b className="text-lg">{eur(q.total_cents, lang)}</b>} />
           </div>
-          {q.booking_compare_cents > 0 && (
-            <p className="text-sm text-muted">
-              {d.on_booking} <s>{eur(q.booking_compare_cents, lang)}</s> ·{" "}
-              <span className="font-medium text-[#137333]">
-                {d.you_save} {eur(q.booking_compare_cents - (q.stay_cents - q.discount_cents + q.cleaning_cents), lang)}
-              </span>
-            </p>
-          )}
         </div>
       )}
 

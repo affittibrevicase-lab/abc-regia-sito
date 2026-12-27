@@ -82,6 +82,8 @@ export async function saveListing(id: string | null, f: FormData): Promise<SaveR
 
 async function writeListing(id: string | null, f: FormData) {
   const c = await db();
+  // By law (DL 145/2023, art. 13-ter) every ad must carry the CIN.
+  if (f.get("published") === "on" && !str(f, "cin")) throw new FormError("Senza CIN la casa non si può pubblicare: inserisci il CIN o togli «Pubblicata sul sito».");
   const row = {
     name: str(f, "name"),
     slug: str(f, "slug"),
@@ -287,8 +289,7 @@ async function writeSettings(f: FormData) {
       notify_email: str(f, "notify_email"),
       whatsapp: phoneNumber(str(f, "whatsapp")),
       phone: str(f, "phone"),
-      direct_discount_bps: Math.round((num(f, "direct_discount") ?? 10) * 100),
-      tourist_tax: joinConfig(tax, splitConfig(current.tourist_tax).site),
+      tourist_tax: joinConfig(tax, { ...splitConfig(current.tourist_tax).site, legal_name: str(f, "legal_name"), legal_address: str(f, "legal_address") }),
     })
     .eq("id", 1);
   if (error) throw new Error(error.message);
@@ -330,7 +331,7 @@ export async function saveWinter(f: FormData): Promise<SaveResult> {
       return md;
     };
     const dates = { winter_from: day("from"), winter_to: day("to") };
-    const homes = f.getAll("id").map(String).map((id) => [id, { winter: f.get(`winter_${id}`) === "on", month_price_cents: cents(f, `price_${id}`) }] as const);
+    const homes = f.getAll("id").map(String).map((id) => [id, { winter: f.get(`winter_${id}`) === "on", month_price_cents: cents(f, `price_${id}`), energy: str(f, `energy_${id}`) }] as const);
     await updateSiteConfig(c, (s) => ({ ...s, ...dates, homes: { ...s.homes, ...Object.fromEntries(homes.map(([id, h]) => [id, { ...s.homes[id], ...h }])) } }));
     done(["/admin/inverno"]);
   });
