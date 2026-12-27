@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { ContactSection, Faq, faqJsonLd, H2, IconCards, SECTION, Steps } from "@/components/owners/Blocks";
 import { Calculator } from "@/components/owners/Calculator";
 import { OwnerPhoto } from "@/components/owners/OwnerPhoto";
+import { PhotoHero } from "@/components/owners/PhotoHero";
 import { ArticleGrid } from "@/components/site/ArticleCard";
 import { Icon } from "@/components/site/Icon";
 import { getOwnerPostsIn } from "@/lib/blog";
@@ -42,17 +43,10 @@ export default async function Owners({ params }: PageProps<"/[lang]/proprietari"
       />
       <JsonLd data={faqJsonLd(c.faq)} />
 
-      <section className="mx-auto grid max-w-6xl items-center gap-6 px-4 pt-7 lg:grid-cols-2 lg:gap-12 lg:pt-12">
-        <div>
-          <h1 className="text-[2.35rem] leading-[1.08] md:text-6xl">{c.h1}</h1>
-          <p className="mt-4 text-[17px] text-muted md:text-xl">{c.sub}</p>
-          <div className="mt-6 grid gap-3 sm:flex">
-            <a href="#contatti" className="btn-red text-[17px]">{c.cta_form}</a>
-            <a href="#calcolo" className="btn-ghost text-[17px]">{c.cta_calc}</a>
-          </div>
-        </div>
-        <OwnerPhoto name="soggiorno" first sizes="(min-width: 1024px) 560px, 100vw" className="aspect-[3/2] rounded-2xl" />
-      </section>
+      <PhotoHero photo="colazione" position="object-[35%_60%]" title={c.h1} text={c.sub} points={c.points}>
+        <a href="#contatti" className="btn-red text-[17px]">{c.cta_form}</a>
+        <a href="#calcolo" className="btn-ghost text-[17px]">{c.cta_calc}</a>
+      </PhotoHero>
       <dl className="mx-auto mt-8 grid max-w-6xl grid-cols-2 gap-x-6 gap-y-5 px-4 lg:mt-12 lg:grid-cols-4">
         {c.facts.map(([big, small]) => (
           <div key={big} className="border-t-2 border-brand pt-3">

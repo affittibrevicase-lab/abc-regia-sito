@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { ContactSection, Faq, faqJsonLd, H2, IconCards, SECTION, Steps } from "@/components/owners/Blocks";
-import { OwnerPhoto } from "@/components/owners/OwnerPhoto";
+import { PhotoHero } from "@/components/owners/PhotoHero";
 import { ArticleGrid } from "@/components/site/ArticleCard";
 import { Icon } from "@/components/site/Icon";
 import { getOwnerPostsIn } from "@/lib/blog";
@@ -28,15 +28,9 @@ export default async function Staging({ params }: PageProps<"/[lang]/proprietari
   return (
     <>
       <JsonLd data={faqJsonLd(c.s_faq)} />
-      <section className="mx-auto grid max-w-6xl items-center gap-6 px-4 pt-7 lg:grid-cols-2 lg:gap-12 lg:pt-12">
-        <div>
-          <p className="font-semibold text-brand">{c.s_title}</p>
-          <h1 className="mt-2 text-[2.2rem] leading-[1.08] md:text-5xl">{c.s_h1}</h1>
-          <p className="mt-4 text-[17px] text-muted md:text-xl">{c.s_sub}</p>
-          <a href="#contatti" className="btn-red mt-6 w-full text-[17px] sm:w-auto">{c.s_cta}</a>
-        </div>
-        <OwnerPhoto name="letto" first sizes="(min-width: 1024px) 560px, 100vw" className="aspect-[3/2] rounded-2xl" />
-      </section>
+      <PhotoHero photo="letto-grigio" kicker={c.s_title} title={c.s_h1} text={c.s_sub} points={c.s_points}>
+        <a href="#contatti" className="btn-red text-[17px]">{c.s_cta}</a>
+      </PhotoHero>
 
       <section className={SECTION}>
         <h2 className={H2}>{c.s_what_title}</h2>

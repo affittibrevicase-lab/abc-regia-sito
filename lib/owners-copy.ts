@@ -19,6 +19,7 @@ const it = {
   write: "Scrivi su WhatsApp",
 
   h1: "La casa lavora. Tu ti riposi.",
+  points: [["home", "Annunci", "Booking.com e altri portali"], ["chat", "Ospiti", "Li seguiamo noi"], ["sun", "Pulizie", "A ogni cambio ospite"], ["file", "Documenti", "CIN, CITRA, Alloggiati"]] as [string, string, string][],
   sub: "Gestiamo case al mare per conto dei proprietari, da Varazze a Loano: annunci, ospiti, pulizie e documenti.",
   cta_calc: "Fai i conti",
   cta_form: "Parliamo della tua casa",
@@ -126,6 +127,7 @@ const it = {
 
   s_title: "Home staging per case in affitto",
   s_h1: "Stessa casa, altre foto, altri ospiti",
+  s_points: [["waves", "Ordine", "Via il superfluo"], ["sun", "Luce", "Due lampade invece di una"], ["bed", "Tessuti", "Chiari e coordinati"], ["photos", "Foto", "Quando tutto è pronto"]] as [string, string, string][],
   s_sub: "Prepariamo la tua casa per l'affitto: togliamo il superfluo, sistemiamo luce, arredo e tessuti, poi facciamo le foto.",
   s_cta: "Fammi vedere cosa cambieresti",
   s_what_title: "Non è una ristrutturazione",
@@ -180,6 +182,7 @@ const en: OwnersCopy = {
   write: "Message on WhatsApp",
 
   h1: "Your home works. You rest.",
+  points: [["home", "Listings", "Booking.com and other portals"], ["chat", "Guests", "We look after them"], ["sun", "Cleaning", "At every changeover"], ["file", "Paperwork", "CIN, CITRA, guest registration"]] as [string, string, string][],
   sub: "We manage seaside homes on behalf of their owners, from Varazze to Loano: listings, guests, cleaning and paperwork.",
   cta_calc: "Do the maths",
   cta_form: "Tell us about your home",
@@ -287,6 +290,7 @@ const en: OwnersCopy = {
 
   s_title: "Home staging for rental homes",
   s_h1: "Same home, new photos, new guests",
+  s_points: [["waves", "Order", "Out with the excess"], ["sun", "Light", "Two lamps instead of one"], ["bed", "Textiles", "Light and matching"], ["photos", "Photos", "Once all is ready"]] as [string, string, string][],
   s_sub: "We prepare your home for letting: we clear out what is too much, arrange light, furniture and textiles, then take the photos.",
   s_cta: "Show me what you would change",
   s_what_title: "It is not a renovation",
@@ -340,6 +344,7 @@ const ru: OwnersCopy = {
   write: "Написать в WhatsApp",
 
   h1: "Квартира работает. Вы отдыхаете.",
+  points: [["home", "Объявления", "Booking.com и другие порталы"], ["chat", "Гости", "Встречаем и отвечаем"], ["sun", "Уборка", "После каждого заезда"], ["file", "Документы", "CIN, CITRA, регистрация"]] as [string, string, string][],
   sub: "Управляем квартирами у моря по поручению владельцев, от Варацце до Лоано: объявления, гости, уборка и документы.",
   cta_calc: "Посчитать",
   cta_form: "Рассказать о квартире",
@@ -447,6 +452,7 @@ const ru: OwnersCopy = {
 
   s_title: "Хоумстейджинг для сдачи в аренду",
   s_h1: "Та же квартира, другие фото, новые гости",
+  s_points: [["waves", "Порядок", "Убираем лишнее"], ["sun", "Свет", "Две лампы вместо одной"], ["bed", "Текстиль", "Светлый, в одном стиле"], ["photos", "Фото", "Когда всё готово"]] as [string, string, string][],
   s_sub: "Готовим квартиру к сдаче: убираем лишнее, продумываем свет, мебель и текстиль, потом делаем фото.",
   s_cta: "Что бы вы изменили у меня?",
   s_what_title: "Это не ремонт",

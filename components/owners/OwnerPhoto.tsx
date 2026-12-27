@@ -1,5 +1,7 @@
+export type OwnerPhotoName = "colazione" | "letto-grigio" | "soggiorno" | "camera" | "cucina" | "bagno" | "letto" | "facciata";
+
 /** A photo from public/owners, stored in two sizes. Served as a plain file, so it opens while the guest site and its photo resizer are closed. */
-export function OwnerPhoto({ name, alt = "", sizes, first = false, className = "" }: { name: "soggiorno" | "camera" | "cucina" | "bagno" | "letto" | "facciata"; alt?: string; sizes: string; first?: boolean; className?: string }) {
+export function OwnerPhoto({ name, alt = "", sizes, first = false, className = "" }: { name: OwnerPhotoName; alt?: string; sizes: string; first?: boolean; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
