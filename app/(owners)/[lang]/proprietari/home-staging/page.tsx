@@ -28,7 +28,7 @@ export default async function Staging({ params }: PageProps<"/[lang]/proprietari
   return (
     <>
       <JsonLd data={faqJsonLd(c.s_faq)} />
-      <PhotoHero photo="letto-grigio" kicker={c.s_title} title={c.s_h1} text={c.s_sub} points={c.s_points}>
+      <PhotoHero photo="sala" position="object-[45%_50%]" kicker={c.s_title} title={c.s_h1} text={c.s_sub} points={c.s_points}>
         <a href="#contatti" className="btn-red text-[17px]">{c.s_cta}</a>
       </PhotoHero>
 

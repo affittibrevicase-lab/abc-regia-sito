@@ -43,7 +43,7 @@ export default async function Owners({ params }: PageProps<"/[lang]/proprietari"
       />
       <JsonLd data={faqJsonLd(c.faq)} />
 
-      <PhotoHero photo="colazione" position="object-[35%_60%]" title={c.h1} text={c.sub} points={c.points}>
+      <PhotoHero photo="mare" position="object-[60%_50%]" title={c.h1} text={c.sub} points={c.points}>
         <a href="#contatti" className="btn-red text-[17px]">{c.cta_form}</a>
         <a href="#calcolo" className="btn-ghost text-[17px]">{c.cta_calc}</a>
       </PhotoHero>
@@ -100,7 +100,7 @@ export default async function Owners({ params }: PageProps<"/[lang]/proprietari"
 
       <section className={SECTION}>
         <div className="grid overflow-hidden rounded-2xl bg-soft lg:grid-cols-2">
-          <OwnerPhoto name="camera" sizes="(min-width: 1024px) 560px, 100vw" className="aspect-[3/2] h-full" />
+          <OwnerPhoto name="porta" sizes="(min-width: 1024px) 560px, 100vw" className="aspect-[3/2] h-full" />
           <div className="flex flex-col items-start justify-center p-5 md:p-10">
             <h2 className={H2}>{c.st_teaser_title}</h2>
             <p className="mt-3 text-muted md:text-lg">{c.st_teaser}</p>
