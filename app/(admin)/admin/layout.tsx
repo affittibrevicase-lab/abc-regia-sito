@@ -12,6 +12,7 @@ export const metadata: Metadata = { title: "Pannello · ABC Regia", robots: { in
 
 const NAV = [
   ["/admin", "Richieste"],
+  ["/admin/proprietari", "Proprietari"],
   ["/admin/calendario", "Calendario"],
   ["/admin/case", "Case e prezzi"],
   ["/admin/vetrina", "Vetrina"],

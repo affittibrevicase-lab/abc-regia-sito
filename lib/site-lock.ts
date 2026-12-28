@@ -7,7 +7,8 @@ import { hasSupabase, SUPABASE_SERVICE_KEY } from "./supabase/env";
  * Password for the whole guest site while it is being prepared (/admin/accesso). It is a code to give to other people, so the
  * panel shows it as it is; it lives in a private Storage bucket, because sito_settings can be read by anyone.
  */
-export type SiteLock = { locked: boolean; password: string };
+/** `owners_open`: the pages for owners (lib/owners.ts) open without the password although the guest site is closed. */
+export type SiteLock = { locked: boolean; password: string; owners_open?: boolean };
 
 export const LOCK_COOKIE = "abc_sito_accesso";
 const FILE = "site/accesso.json";

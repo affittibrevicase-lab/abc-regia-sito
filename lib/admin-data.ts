@@ -103,3 +103,15 @@ export async function adminSettings(): Promise<SiteSettings> {
   const { tax, site } = splitConfig(data.tourist_tax);
   return { ...SEED_SETTINGS, ...data, tourist_tax: tax, site };
 }
+
+export type OwnerLead = { id: string; full_name: string; phone: string | null; email: string | null; comune: string | null; bedrooms: number | null; estimate_cents: number | null; message: string | null; created_at: string };
+
+/** Requests from the pages for owners. */
+export async function adminOwnerLeads(): Promise<OwnerLead[]> {
+  const db = await requireAdmin();
+  if (!db)
+    return [{ id: "demo-1", full_name: "Anna Bianchi (esempio)", phone: "+39 333 000 0000", email: null, comune: "Varazze", bedrooms: 2, estimate_cents: 450000, message: "Servizio: gestione, lingua: it\nTrilocale vuoto da un anno", created_at: new Date().toISOString() }];
+  const { data, error } = await db.from("sito_owner_leads").select("*").order("created_at", { ascending: false }).limit(300);
+  if (error) throw error;
+  return data as OwnerLead[];
+}

@@ -3,7 +3,7 @@ import { parseBody, parseInline } from "@/lib/blog-text";
 import type { Lang } from "@/lib/types";
 
 /** The text of an article. Links that start with "/" lead to this site in the reader's language. */
-export function PostBody({ body, lang }: { body: string; lang: Lang }) {
+export function PostBody({ body, lang, direct }: { body: string; lang: Lang; direct?: boolean }) {
   const inline = (text: string) =>
     parseInline(text).map((x, i) =>
       x.href ? (
@@ -35,7 +35,7 @@ export function PostBody({ body, lang }: { body: string; lang: Lang }) {
           return (
             <figure key={i}>
               <span className="relative block aspect-[3/2] overflow-hidden rounded-2xl bg-tint">
-                <Pic src={b.url} alt={b.caption} sizes="(min-width: 768px) 736px, 65vw" />
+                <Pic direct={direct} src={b.url} alt={b.caption} sizes="(min-width: 768px) 736px, 65vw" />
               </span>
               {b.caption && <figcaption className="mt-2 text-[15px] text-muted">{b.caption}</figcaption>}
             </figure>

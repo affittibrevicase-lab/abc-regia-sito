@@ -33,7 +33,8 @@ export async function GET() {
     "## Useful pages",
     `- [All apartments and availability](${SITE_URL}/en/appartamenti)`,
     `- [Monthly rentals, mid-September to May](${SITE_URL}/en/affitti-lunghi)`,
-    `- [Property owners: management service](${SITE_URL}/en/proprietari)`,
+    `- [Property owners: management service, Varazze to Loano](${SITE_URL}/en/proprietari)`,
+    `- [Home staging for rental homes](${SITE_URL}/en/proprietari/home-staging)`,
     `- [Contact and FAQ](${SITE_URL}/en/contatti)`,
     `- Italian: ${SITE_URL}/it · Russian: ${SITE_URL}/ru`,
   ];

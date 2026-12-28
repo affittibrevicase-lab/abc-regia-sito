@@ -8,11 +8,16 @@ export type Post = {
   updated_at: string; // ISO
   /** Town the article is about: its apartments are shown at the end. */
   comune: Comune | null;
+  /** Missing = the guests' blog; "proprietari" = tips for owners, under /proprietari/consigli. */
+  section?: "proprietari";
   cover: string | null;
   title: I18nText;
   summary: I18nText;
   body: I18nText;
 };
+
+/** Address of an article below /[lang]. */
+export const postPath = (p: Pick<Post, "slug" | "section">) => (p.section === "proprietari" ? `/proprietari/consigli/${p.slug}` : `/blog/${p.slug}`);
 
 export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
